@@ -1,0 +1,9 @@
+# Xibalba - English texts of Xibalba's own additions (the game's English strings are drawn as they are;
+# g.<address> keys here are ignored). key=text, UTF-8.
+
+lang.name=English
+
+# Xibalba's own lines appended to the credits (before the last line): big-font headings, shell-font name
+x.credits.recomp=[XIBALBA RECOMP]
+x.credits.translation=[TRANSLATIONS]
+x.credits.name=MiAsimBilir

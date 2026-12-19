@@ -1,0 +1,206 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Xibalba",
+  "repo": "miasimbilir/xibalba",
+  "inputs": [
+    {
+      "id": "game",
+      "label": "Your Pitfall: The Mayan Adventure (Windows 95) CD: its .cue, .ccd or .iso image, or a copy of the CD's folder.",
+      "help": "Use a .cue/.bin or .ccd/.img image to keep the CD music; an .iso or a folder has no music tracks. Extract zip files first.",
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "cue",
+            "ccd",
+            "iso",
+            "img",
+            "bin"
+          ]
+        },
+        {
+          "type": "folder"
+        }
+      ],
+      "dumps": [
+        {
+          "name": "Windows 95 CD, original release (Redump 70838), data track",
+          "size": 20890464,
+          "crc32": "a5eb67e2"
+        },
+        {
+          "name": "Windows 95 CD, SoftKey edition (Redump 40007), data track",
+          "size": 20885760,
+          "crc32": "402410db"
+        }
+      ]
+    }
+  ],
+  "start": {
+    "program": [
+      "xibalba.exe",
+      "Xibalba.app",
+      "xibalba"
+    ]
+  },
+  "prepare": {
+    "program": [
+      "xibalba.exe",
+      "Xibalba.app",
+      "xibalba"
+    ],
+    "args": [
+      "--prepare",
+      "--game={input:game}"
+    ],
+    "label": "Pitfall's files and CD music, copied from your CD image",
+    "done": [
+      "{data}/game/ASSETS/PITFALL.EXE"
+    ],
+    "keeps_copy": true
+  },
+  "system": {
+    "windows": {
+      "version": "10"
+    }
+  },
+  "saves": [
+    "{data}/saves/registry.ini",
+    "{data}/saves/settings.ini",
+    "{data}/saves/continue.ini"
+  ],
+  "folders": {
+    "game": [
+      {
+        "path": "{data}/game"
+      }
+    ],
+    "logs": [
+      {
+        "path": "{data}"
+      }
+    ],
+    "saves": [
+      {
+        "path": "{data}/saves"
+      }
+    ]
+  },
+  "config": [
+    {
+      "id": "main",
+      "format": "ini",
+      "file": [
+        {
+          "path": "{data}/saves/settings.ini"
+        }
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "id": "display",
+      "label": "Display",
+      "group": "Video",
+      "defaults": {
+        "fullscreen": "1"
+      },
+      "choices": [
+        {
+          "label": "Full screen",
+          "set": {
+            "fullscreen": "1"
+          }
+        },
+        {
+          "label": "Window",
+          "set": {
+            "fullscreen": "0"
+          }
+        }
+      ]
+    },
+    {
+      "id": "widescreen",
+      "label": "Widescreen",
+      "group": "Video",
+      "defaults": {
+        "widescreen": "0"
+      },
+      "help": "16:9 and 16:10 show more of each level to the sides. Title, map and bonus-room screens stay 4:3.",
+      "choices": [
+        {
+          "label": "4:3 (original)",
+          "set": {
+            "widescreen": "0"
+          }
+        },
+        {
+          "label": "16:9",
+          "set": {
+            "widescreen": "1"
+          }
+        },
+        {
+          "label": "16:10",
+          "set": {
+            "widescreen": "2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "filter",
+      "label": "Filter",
+      "group": "Video",
+      "defaults": {
+        "filter": "sharp"
+      },
+      "help": "Sharp: clean pixels. Faithful: smooths the pixel steps but keeps the art's look. CRT: scanlines, curved glass and glow.",
+      "choices": [
+        {
+          "label": "Sharp",
+          "set": {
+            "filter": "sharp"
+          }
+        },
+        {
+          "label": "Faithful",
+          "set": {
+            "filter": "faithful"
+          }
+        },
+        {
+          "label": "CRT",
+          "set": {
+            "filter": "crt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sides",
+      "label": "Widescreen sides",
+      "group": "Video",
+      "defaults": {
+        "side_fill": "glyph"
+      },
+      "help": "What fills the sides of 4:3 screens on a wide display.",
+      "choices": [
+        {
+          "label": "Carved glyphs",
+          "set": {
+            "side_fill": "glyph"
+          }
+        },
+        {
+          "label": "Black",
+          "set": {
+            "side_fill": "black"
+          }
+        }
+      ]
+    }
+  ]
+}

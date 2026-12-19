@@ -1,0 +1,228 @@
+# Xibalba - French texts for Pitfall: The Mayan Adventure
+# key=text, UTF-8. g.<address> = in-game string at that address of PITFALL.EXE.
+# | = line break (letter font). Missing key = English original is used.
+
+lang.name=Français
+
+# Intro script - shell font (8 px, max 36 per line; no ' ? : - in this font yet)
+g.456053=AU COEUR DE LA JUNGLE MAYA
+g.45606c=LE LÉGENDAIRE TEMPLE
+g.456081=D'UAXACTUN
+g.45608d=PAPA, REGARDE ÇA
+g.45609f=PAPAAA!
+g.4560a6=PAPA!
+g.4560ab=FISTON, TU EN AS
+g.4560be=MIS DU TEMPS
+
+# Ending script - shell font
+g.456113=tu as survécu au mode normal...
+g.4560c6=mais tu as pu
+g.4560d7=rater quelque chose
+g.456134=tu as survécu au mode difficile...
+g.4560e8=moment pour une photo
+g.4560fc=de ton triomphe.
+
+# Title screen / demo - shell font
+g.46fad8=APPUYEZ SUR UNE TOUCHE
+g.46faf0=DÉMONSTRATION
+
+# Death messages - letter font (one is picked at random)
+g.427d40=ça doit faire mal ...
+g.427d56=une autre fois ...
+g.427d6a=aïe !
+g.427d71=comme une crêpe !
+
+# Victory - letter font
+g.432f5b=la victoire est à toi ...
+g.432f70=mais tu as pu
+g.432f81=rater quelque chose
+g.432f92=victoire ... le bon
+g.432fac=moment pour une photo
+g.432fc0=de ton triomphe.
+
+# Simon room - letter font, three lines (keys or controller buttons)
+g.45bd6c=regarde la combinaison
+g.45bd82=puis reproduis-la avec
+g.45bd98=les touches
+g.45a9fe=raté
+
+# Continue screen - the game draws a number after this text (keep the trailing space)
+g.45bfd2=crédits 
+
+# Cutscenes - letter font
+g.45b5be=papa, regarde ça
+g.45b5d0=papaaa!
+g.45b664=papa !
+g.45bc9e=fiston, tu en as
+g.45bcad=mis du temps
+g.46a9de=au coeur de la jungle maya
+g.46a9f7=le légendaire temple
+g.46aa0c=d'uaxactun
+
+# Level title cards - big font, max 22 incl. brackets
+g.46a8f6=[CHUTES DE XIBALBA]
+g.46a906=[MINES DE TAZAMUL]
+g.46a916=[CITÉ PERDUE DE COPAN]
+g.46a92b=[TEMPLE DE COPAN]
+g.46a93a=[FORÊT DE LAKAMUL]
+g.46a94f=[LAGUNE DE YAXCHILAN]
+g.46a962=[RUINES DE PALENQUE]
+g.46a973=[TOMBEAU DE PALENQUE]
+g.46a986=[WAGONNET FOU]
+g.46a998=[CHUTES DE JAINA]
+g.46a9ad=[RUINES DE TIKAL]
+g.46a9bb=[TEMPLE DE TIKAL]
+g.46a9cd=[ESPRIT GUERRIER]
+
+# Other big-font texts
+g.46ff24=[FIN DE PARTIE]
+
+# Unreferenced in the exe (no pointer found) - translated in case a script reaches them
+g.4620ba=[CITÉ PERDUE DE]
+g.4620c9=[COPAN]
+
+# Pause text (GDI) and difficulty-change message box caption (English in every original language)
+g.46ff5c=PAUSE
+g.46f018=Changement de difficulté
+
+# Credits - headings are big font, stacked one per line; several lines read as one title.
+
+# Names and company names stay in English.
+g.4699a4=[FIN]
+g.4699b2=[PITFALL]
+g.4699d2=[PRODUCTEUR]
+g.4699da=[ASSOCIÉ PRINCIPAL]
+g.4699fe=[PRODUCTEUR ASSOCIÉ]
+g.469a22=[PRODUCTEURS]
+g.469a30=[CONSULTANTS]
+g.469a70=[PROGRAMMATION]
+g.469a7e=[WINDOWS 95]
+g.469a8d=[PAR]
+g.469a93=[KINESOFT]
+g.469a9f=[DEVELOPMENT]
+g.469aae=[CHEF PROGRAMMEUR]
+g.469ad0=[PROGRAMMATION]
+g.469ade=[ADDITIONNELLE]
+g.469afb=[CHEFS DE PROJET]
+g.469b29=[EXODUS]
+g.469b33=[VIDEO GAMING]
+g.469b43=[TECHNOLOGIES]
+g.469b53=[PAR]
+g.469b59=[KINESOFT]
+g.469b65=[DEVELOPMENT]
+g.469b74=[PROGRAMMATION]
+g.469b88=[GENESIS ORIGINALE]
+g.469ba5=[CHEF CONCEPTEUR]
+g.469bc4=[DESIGN DES NIVEAUX]
+g.469c0c=[DESIGN ADDITIONNEL]
+g.469c42=[DESIGN INTERFACE]
+g.469c9c=[DIRECTEUR]
+g.469ca7=[ASSURANCE]
+g.469cb4=[QUALITÉ]
+g.469cd0=[RESPONSABLE]
+g.469cdb=[ASSURANCE]
+g.469ce8=[QUALITÉ]
+g.469d04=[TESTEUR EN CHEF]
+g.469d23=[TESTEURS]
+g.469dca=[OUTILS LOGICIELS]
+g.469e07=[TEXTES DE L'AIDE]
+g.469e37=[DESIGN DE LA]
+g.469e42=[BOÎTE]
+g.469e5a=[RESPONSABLE]
+g.469e6b=[DOCUMENTATION]
+g.469e86=[RÉDACTION]
+g.469ea5=[CONVERSION]
+g.469eb6=[EN 256 COULEURS]
+g.469ec4=[DIRECTION ARTISTIQUE]
+g.469ee2=[ANIMATION]
+g.469eef=[RENDU]
+g.469efc=[PAR]
+g.469f02=[KAREN JOHNSON]
+g.469f13=[PRODUCTIONS]
+g.469f22=[PRODUCTION]
+g.469f44=[DIRECTION ARTISTIQUE]
+g.469f76=[RETOUCHE PIXEL]
+g.469f87=[ARTISTES]
+g.469fc1=[CONVERSION DES]
+g.469fd3=[DÉCORS]
+g.469fe1=[PAR]
+g.469fe7=[CYGNUS]
+g.469ff1=[MULTIMEDIA]
+g.469fff=[CHEF DE PROJET]
+g.46a020=[CHEF ADJOINT]
+g.46a03e=[ARTISTES]
+g.46a109=[GRAPHISMES]
+g.46a115=[ORIGINAUX]
+g.46a11c=[DÉCORS]
+g.46a141=[TUILES]
+g.46a14f=[SUPPLÉMENTAIRES]
+g.46a169=[ANIMATION]
+g.46a176=[ET]
+g.46a17d=[RENDU]
+g.46a198=[CONVERSION]
+g.46a1a6=[DES DÉCORS]
+g.46a1b4=[PAR]
+g.46a1ba=[CYGNUS]
+g.46a1c4=[MULTIMEDIA]
+g.46a1d2=[ANIMATION]
+g.46a1de=[ORIGINALE]
+g.46a1eb=[PAR]
+g.46a1f1=[KROYER FILMS]
+g.46a201=[RÉALISATEUR]
+g.46a21a=[SUPERVISION]
+g.46a229=[ARTISTIQUE]
+g.46a245=[ANIMATEURS]
+g.46a2ae=[ANIMATEURS]
+g.46a2b9=[DES EFFETS]
+g.46a2f7=[ANIMATEURS]
+g.46a304=[ASSISTANTS]
+g.46a33d=[COLORISTE]
+g.46a371=[SUPERVISEUR]
+g.46a37b=[LAYOUT]
+g.46a39b=[PEINTURE]
+g.46a3a9=[DES DÉCORS]
+g.46a3c7=[CRÉATION DES]
+g.46a3d4=[PERSONNAGES]
+g.46a3ef=[ANIMATION]
+g.46a3fd=[ADDITIONNELLE]
+g.46a44e=[RESPONSABLES]
+g.46a45c=[PRODUCTION]
+g.46a484=[ASSISTANTS]
+g.46a492=[PRODUCTION]
+g.46a4be=[TRAITEMENT DE]
+g.46a4cb=[L'ANIMATION]
+g.46a4d9=[PAR]
+g.46a4df=[FREESTYLE]
+g.46a4ec=[ANIMATION]
+g.46a4f9=[RENDU]
+g.46a506=[PAR]
+g.46a50c=[KAREN JOHNSON]
+g.46a51d=[PRODUCTIONS]
+g.46a52c=[MUSIQUE ORIGINALE]
+g.46a53e=[ET]
+g.46a545=[EFFETS SONORES]
+g.46a556=[PAR]
+g.46a55c=[SOUNDELUX]
+g.46a569=[MEDIA LABS]
+g.46a577=[BANDE SON]
+g.46a585=[PRODUITE PAR]
+g.46a5ba=[COMPOSITEURS]
+g.46a5f2=[DESIGN SONORE]
+g.46a620=[INGÉNIERIE AUDIO]
+g.46a634=[ADDITIONNELLE]
+g.46a655=[REMERCIEMENTS]
+g.46a667=[À]
+
+# Credits - special thanks lines with words in them (shell font)
+g.46a66d=la console atari 2600
+g.46a6d3=la famille guerrero
+g.46a769=la civilisation maya
+g.46a7da=snoopy le hamster
+g.46a80a=nul animal ne fut blessé
+g.46a829=durant la création de ce jeu
+g.46a845=[À SUIVRE]
+
+# Xibalba's own lines appended to the credits (before the last line): big-font headings, shell-font name
+x.credits.recomp=[XIBALBA RECOMP]
+x.credits.translation=[TRADUCTIONS]
+x.credits.name=MiAsimBilir

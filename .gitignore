@@ -1,0 +1,20 @@
+# Never in the repository: the game, anything derived from its code or data, local work
+/original/
+/gen/
+/analysis/
+/runs/
+/build*/
+/package/output/
+/tests/output/
+/src/hooks/lang_strings.c
+*.ico
+xibalba-log.txt
+recompdata/
+
+# local working notes and helpers (Turkish, not part of the project)
+/NOTLAR.md
+/EKIP.md
+/run-dev.cmd
+
+__pycache__/
+*.pyc
