@@ -201,6 +201,53 @@
           }
         }
       ]
+    },
+    {
+      "id": "language",
+      "label": "Language",
+      "group": "Game",
+      "defaults": {
+        "language": "auto"
+      },
+      "help": "System language plays in Turkish, French, Italian or Spanish when your computer uses one of them, otherwise in English. The original game only translated its menus; here the texts inside the game are translated too.",
+      "choices": [
+        {
+          "label": "System language",
+          "set": {
+            "language": "auto"
+          }
+        },
+        {
+          "label": "English",
+          "set": {
+            "language": "en"
+          }
+        },
+        {
+          "label": "Français",
+          "set": {
+            "language": "fr"
+          }
+        },
+        {
+          "label": "Italiano",
+          "set": {
+            "language": "it"
+          }
+        },
+        {
+          "label": "Español",
+          "set": {
+            "language": "es"
+          }
+        },
+        {
+          "label": "Türkçe",
+          "set": {
+            "language": "tr"
+          }
+        }
+      ]
     }
   ]
 }

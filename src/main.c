@@ -120,7 +120,7 @@ int main(int argc, char **argv) {
     char h[65]; sha256_hex(exe, n, h);
     if (strcmp(h, EXE_SHA256)) fatal("PITFALL.EXE is a different version (SHA-256 %s); supported: US Windows 95 CD", h);
     core_init(exe, n);
-    if (!SDL_getenv("PIT_AUTO")) xb_lang_first_start();   /* a Turkish system starts in Turkish (test runs stay as set) */
+    xb_lang_first_start();   /* the game's own language option follows ours ("auto" = the system language) */
     log_msg("Xibalba %s starting: entry %08x, game %s", PIT_VERSION, ENTRY_POINT, GAME_DIR);
     PUSH(STOP_ADDRESS);
     run_guest(ENTRY_POINT);

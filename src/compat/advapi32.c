@@ -81,6 +81,14 @@ static void load(void) {
 }
 
 /* handle -> full key path. Predefined roots: 0x80000000.. */
+/* for Xibalba's own code (lang.c): set a DWORD value as the game would, keys created as needed */
+void registry_set_dword(const char *key, const char *name, uint32_t v) {
+    load();
+    key_add_all(key);
+    uint8_t b[4] = { (uint8_t)v, (uint8_t)(v >> 8), (uint8_t)(v >> 16), (uint8_t)(v >> 24) };
+    value_put(key, name, 4, b, 4);
+    save();
+}
 static const char *root_name(uint32_t h) {
     switch (h) { case 0x80000000u: return "HKCR"; case 0x80000001u: return "HKCU"; case 0x80000002u: return "HKLM";
                  case 0x80000003u: return "HKU"; case 0x80000004u: return "HKPD"; case 0x80000005u: return "HKCC"; case 0x80000006u: return "HKDD"; }

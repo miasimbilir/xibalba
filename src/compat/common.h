@@ -57,7 +57,7 @@ const char *setting_get(const char *key, const char *def);
 enum { LANG_EN, LANG_FR, LANG_IT, LANG_ES, LANG_TR, LANG_COUNT };
 int  xb_lang(void);
 const char *xb_lang_code(int lang);
-void xb_lang_first_start(void);
+void xb_lang_first_start(void);   /* start-up: sync the game's own language option */
 /* hooks/text_strings.c (generated from lang/*.txt): a translation as UTF-8 with \n \t \\ decoded, or NULL */
 const char *lang_text(int lang, const char *key);
 int  setting_get_int(const char *key, int def);
