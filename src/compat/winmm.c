@@ -215,8 +215,24 @@ static struct {
     int offset;                 /* playback start offset (frames) */
     uint32_t hwnd; bool notify;
     MixStream *stream;
+    bool silent;                /* current track has no WAV: it "plays" in silence for its real length */
+    uint64_t silent_start; uint32_t silent_ms;
 } cd;
 static int32_t track_length[CD_MAX_TRACK + 2];   /* frames; -1 unknown, -2 missing */
+/* Audio track lengths of the retail disc (frames, ripped length = disc length - CD_COUNT_SKEW), tracks 02..24.
+ * Used when a track's WAV is missing (an .iso or a folder copy has no music): the game measures tracks 7 and 8
+ * as its disc check and refuses to start without them, so the disc must still look complete, only silent. */
+static const int32_t DISC_FRAMES[CD_MAX_TRACK - 1] = {
+    1894, 3217, 10849, 16582, 6923, 18410, 20264, 11291, 7251, 17381, 13424, 14425,
+    17284, 18651, 19225, 13470, 7638, 9909, 8518, 8393, 1822, 10072, 3134 };
+static bool cd_busy(void) {
+    if (cd.silent) return SDL_GetTicks() - cd.silent_start < cd.silent_ms;
+    return mix_stream_is_playing(cd.stream);
+}
+static uint32_t cd_elapsed_ms(void) {
+    if (cd.silent) return (uint32_t)(SDL_GetTicks() - cd.silent_start);
+    return mix_stream_elapsed_ms(cd.stream);
+}
 
 static void track_path(int t, char *y, size_t n) { snprintf(y, n, "%s/track%02d.wav", CDAUDIO_DIR, t); }
 /* Track length (frames, 1/75 s) - from the WAV header, without loading the file */
@@ -237,6 +253,7 @@ static int32_t track_frames(int t) {
         }
         fclose(f);
     }
+    if (r < 0 && t >= 2) r = DISC_FRAMES[t - 2];   /* no WAV: the retail length, played as silence */
     track_length[t] = r;
     return r;
 }
@@ -262,7 +279,19 @@ static void send_message(uint32_t hwnd, uint32_t msg, uint32_t w, uint32_t l) {
 static bool cd_play_track(int t, int ofs) {
     char y[1100]; track_path(t, y, sizeof y);
     FILE *f = fopen(y, "rb");
-    if (!f) { log_msg("cd: %s missing", y); return false; }
+    if (!f) {
+        /* no WAV for this track: keep the disc's timing so the game behaves as with music, only silent */
+        static bool told;
+        if (!told) { told = true; log_msg("cd: %s missing, CD music plays as silence", y); }
+        if (cd.stream) mix_stream_stop(cd.stream);
+        int32_t len = track_frames(t);
+        if (t == cd.last_track && cd.last_offset > 0 && cd.last_offset < len) len = cd.last_offset;
+        len -= ofs; if (len < 0) len = 0;
+        cd.silent = true; cd.silent_start = SDL_GetTicks(); cd.silent_ms = (uint32_t)((uint64_t)len * 1000u / 75u);
+        cd.track = t; cd.offset = ofs;
+        return true;
+    }
+    cd.silent = false;
     fseek(f, 0, SEEK_END); long n = ftell(f); fseek(f, 0, SEEK_SET);
     uint8_t *b = malloc((size_t)n);
     WavInfo w; bool ok = b && fread(b, 1, (size_t)n, f) == (size_t)n && wav_parse(b, (uint32_t)n, &w);
@@ -280,11 +309,11 @@ static bool cd_play_track(int t, int ofs) {
 }
 static void cd_stop(void) {
     if (cd.stream) mix_stream_stop(cd.stream);
-    cd.playing = false;
+    cd.playing = false; cd.silent = false;
 }
 /* If the track has finished, move to the next one; when all are done, send MM_MCINOTIFY(SUCCESSFUL) */
 void cd_check(void) {
-    if (!cd.playing || mix_stream_is_playing(cd.stream)) return;
+    if (!cd.playing || cd_busy()) return;
     int last = cd.last_track;
     int next = cd.track + 1;
     int limit = track_count();
@@ -333,7 +362,6 @@ static uint32_t mci_send(uint32_t dev, uint32_t msg, uint32_t fl, uint32_t p) {
             if (SDL_strcasecmp(name, "cdaudio")) return 263;   /* MCIERR_INVALID_DEVICE_NAME */
         } else if (!(fl & 0x1000) || R32(p + 8) != 516) return 287;   /* or the MCI_DEVTYPE_CD_AUDIO type id */
         if (cd.open) return 265;                               /* MCIERR_DEVICE_OPEN */
-        if (track_count() < 2) { log_msg("cd: no track*.wav under %s, CD music disabled", CDAUDIO_DIR); return 262; }
         cd.open = true; cd.playing = false; cd.format = 0;
         W32(p + 4, MCI_DEV_ID);
         return 0;
@@ -366,7 +394,7 @@ static uint32_t mci_send(uint32_t dev, uint32_t msg, uint32_t fl, uint32_t p) {
             if (t) { if (track_frames(t) < 0) return 282; v = cd.format == 10 ? (uint32_t)t : frames_in_format(t, track_start(t), false); }
             else {
                 int it = cd.playing ? cd.track : 2;
-                int32_t g = cd.playing ? cd.offset + (int32_t)(mix_stream_elapsed_ms(cd.stream) * 75ull / 1000u) : 0;
+                int32_t g = cd.playing ? cd.offset + (int32_t)(cd_elapsed_ms() * 75ull / 1000u) : 0;
                 v = cd.format == 10 ? frames_in_format(it, g, true) : frames_in_format(it, track_start(it) + g, false);
             }
             break;
