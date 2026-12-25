@@ -11,27 +11,9 @@ os.chdir(ROOT)
 version = re.search(r'#define PIT_VERSION\s+"([^"]+)"', open('src/version.h', encoding='utf-8').read()).group(1)
 draft = '--draft' in sys.argv
 
-README = f"""Xibalba {version}
-Pitfall: The Mayan Adventure (Windows 95, 1995) recompiled for today's PCs: native 64-bit, SDL3, full screen,
-16:9 / 16:10 widescreen, Sharp / Faithful / CRT filters, console-style menus, modern controllers,
-continue from the last level, and the game in English, French, Italian, Spanish or Turkish.
-
-You need your own copy of the Pitfall: The Mayan Adventure Windows 95 CD (US release) as a disc image:
-.cue/.bin or .ccd/.img (with CD music), or .iso / a copy of the CD folder (no music). No game files are included.
-
-With RecompLauncher: add Xibalba, point it at your CD image, press Play.
-By hand: start xibalba.exe and choose your CD image when asked (or run once:
-  xibalba.exe --prepare --game=<your .cue file>).
-
-Controls: arrow keys move, W jump, E sling, Q whip, Space select item, Esc pause menu, Alt+Enter full screen.
-Controllers: A jump, B sling, X whip, Y select item, Start pause (remappable in Options > Controller).
-Settings and saves: recompdata/saves next to xibalba.exe.
-
-Recomp and Turkish translation: MiAsimBilir. French, Italian and Spanish in-game texts are new; corrections welcome:
-https://github.com/miasimbilir/xibalba/issues
-Pitfall: The Mayan Adventure (c) 1995 Activision; Windows port (c) 1995 Kinesoft Development. Fan project.
-Third-party: SDL3 (zlib), dialog font derived from Liberation Sans/Serif (SIL OFL 1.1) - see licenses/.
-"""
+README = open('package/README.txt.in', encoding='utf-8').read()
+for key, value in {'VERSION': version, 'PROGRAM': 'xibalba.exe', 'COMMAND': 'xibalba.exe', 'SAVES': 'recompdata/saves next to xibalba.exe.'}.items():
+    README = README.replace(f'@{key}@', value)
 
 files = [
     ('build/Release/xibalba.exe', 'xibalba.exe'),

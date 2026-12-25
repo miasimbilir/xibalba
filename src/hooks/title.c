@@ -11,6 +11,16 @@ uint32_t title_no_demo(uint32_t eip) {
     return game_menu_title_open() ? 0x444be4u : HOOK_CONTINUE;
 }
 
+/* sub_443ff0, 0x444b03: a key was pressed on the title screen and the game is about to start a new game. Before the
+ * start menu is up (the logo is still falling) that would skip the menu and replace the saved progress without asking:
+ * open the menu instead and continue at 0x444b33. A start chosen in the menu goes on. */
+uint32_t title_key(uint32_t eip) {
+    (void)eip;
+    if (!game_menu_title_key()) return HOOK_CONTINUE;
+    W32(0x4517f8u, 0); W32(0x46fb50u, 0);
+    return 0x444b33u;
+}
+
 /* sub_442960 (entry): the shell's game-font text drawer ("PRESS ANY KEY TO START", "DEMONSTRATION").
  * Plain `ret` (caller cleans the stack): emulate the return when the start menu is open. */
 uint32_t ws_hud_text(uint32_t eip);       /* widescreen.c: shared hook address */

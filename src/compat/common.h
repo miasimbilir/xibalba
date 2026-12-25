@@ -15,6 +15,7 @@
 #define PIT_COMMON_H
 #include "../runtime/api.h"
 #include <stdbool.h>
+#include <stdio.h>
 
 /* ---- handles (common.c) ---- */
 enum { H_NONE, H_FILE, H_WINDOW, H_DC, H_BITMAP, H_PALETTE, H_MENU, H_FONT, H_BRUSH, H_PEN, H_CURSOR, H_ICON,
@@ -27,6 +28,11 @@ void     handle_free(uint32_t h);
 /* ---- file paths (common.c) ---- */
 extern char CDAUDIO_DIR[1024];
 bool map_game_path(const char *game_path, char *real_path, size_t n);   /* false if not found, but still writes a path */
+/* Small text files that must survive a crash or power cut: written next to the target as "<path>.tmp", then put in its
+ * place in one step. save_file_open returns NULL if it cannot write; save_file_close returns false if anything failed
+ * (the old file is then still there, untouched). */
+FILE *save_file_open(const char *path);
+bool  save_file_close(FILE *f, const char *path);
 extern char REGISTRY_FILE[1024];   /* ini file standing in for the registry (owned by ADVAPI32) */
 
 /* ---- resources: .rsrc inside PITFALL.EXE (resources.c) ---- */
@@ -58,7 +64,7 @@ enum { LANG_EN, LANG_FR, LANG_IT, LANG_ES, LANG_TR, LANG_COUNT };
 int  xb_lang(void);
 const char *xb_lang_code(int lang);
 void xb_lang_first_start(void);   /* start-up: sync the game's own language option */
-/* hooks/text_strings.c (generated from lang/*.txt): a translation as UTF-8 with \n \t \\ decoded, or NULL */
+/* hooks/text_strings.c (generated from the files in lang): a translation as UTF-8 with \n \t \\ decoded, or NULL */
 const char *lang_text(int lang, const char *key);
 int  setting_get_int(const char *key, int def);
 void setting_set(const char *key, const char *value);

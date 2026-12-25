@@ -23,7 +23,10 @@
  */
 #include "hooks.h"
 #include "../compat/window.h"
+#include <stdlib.h>
 #include <string.h>
+
+void log_msg(const char *fmt, ...);
 
 #define CAM_A_X   0x46fb68u
 #define CAM_B_X   0x46fb70u
@@ -43,6 +46,18 @@ static bool extend_left;          /* current sprite is drawn out to the left edg
 static int ws_extra(void) { return left + right; }
 static bool ws_on(void) { return ws_extra() > 0; }
 
+/* How far plane B moves when the camera is at x, by level (the game's own formulas, sub_4436d0, table 0x443e8c).
+ * 0 = the backdrop does not follow the camera (it stands still or scrolls by itself). */
+static int32_t plane_b_follow(uint32_t level, int32_t x) {
+    switch (level) {
+    case 0: case 5: case 7:            return x >> 1;   /* forests, ruins */
+    case 2:                            return x >> 2;   /* mine */
+    case 1: case 6: case 18: case 9:   return x;        /* waterfalls (strips tied to the map), 9 with its own drift */
+    case 21:                           return x * 8 / 7; /* intro: the vines in front */
+    default:                           return 0;
+    }
+}
+
 /* sub_443ff0, after the camera copies: choose this frame's view and shift the drawing camera */
 uint32_t ws_frame_camera(uint32_t eip) {
     (void)eip;
@@ -53,7 +68,9 @@ uint32_t ws_frame_camera(uint32_t eip) {
     bool fixed_screen = level == 0x0e || level == 0x0f || (level >= 0x0b && level <= 0x0d) || level == 0x14;
     if (extra > 0 && !fixed_screen && !R32(FULLSCR)) {
         int32_t cam = (int32_t)R32(CAM_A_X);
-        int32_t map_w = R32(HAS_A) ? (int32_t)R32(R32(PLANE_A)) * 8 : 0x7fffffff;
+        /* the second scene of the ending has its own, 320 pixels wide map (sub_436fb4) */
+        uint32_t plane = level == 0x16 && R8(0x456049u) ? 0x4504f0u : PLANE_A;
+        int32_t map_w = R32(HAS_A) ? (int32_t)R32(R32(plane)) * 8 : 0x7fffffff;
         int32_t room_left = cam, room_right = map_w - 320 - cam;      /* map pixels beyond the 4:3 view */
         if (room_left < 0) room_left = 0;
         if (room_right < 0) room_right = 0;
@@ -62,8 +79,13 @@ uint32_t ws_frame_camera(uint32_t eip) {
         right = extra - left;
         if (right > room_right) { right = room_right; left = extra - right; if (left > room_left) left = room_left; }
         W32(CAM_A_X, R32(CAM_A_X) - (uint32_t)left);
-        W32(CAM_B_X, R32(CAM_B_X) - (uint32_t)left);
+        /* Plane B belongs to the view that is really shown. Near the end of a level the wide view stops earlier than
+         * the game's camera; the backdrop must stop with it, so it is taken for a camera in the middle of the view. */
+        int32_t half = ws_extra() / 2, middle = cam - left + half;
+        W32(CAM_B_X, R32(CAM_B_X) + (uint32_t)(plane_b_follow(level, middle) - plane_b_follow(level, cam) - half));
     }
+    if (getenv("PIT_DEBUG_CAMERA")) log_msg("camera level %u game %d/%d drawn %d/%d view %d+%d", level, (int)R32(0x450504u),
+        (int)R32(0x450f94u), (int)R32(CAM_A_X), (int)R32(CAM_B_X), left, right);
     columns = (320 + ws_extra() + 14) / 8;        /* enough for the view plus 7 pixels of fine scroll */
     present_set_extent(left, right);
     return HOOK_CONTINUE;

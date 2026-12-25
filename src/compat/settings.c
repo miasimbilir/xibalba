@@ -35,10 +35,10 @@ static void load(void) {
 
 static void save(void) {
     char path[1100]; settings_path(path, sizeof path);
-    FILE *f = fopen(path, "wb"); if (!f) { log_msg("settings: cannot write %s", path); return; }
+    FILE *f = save_file_open(path); if (!f) { log_msg("settings: cannot write %s", path); return; }
     fputs("# Xibalba settings (the game's own options are in registry.ini)\r\n", f);
     for (int i = 0; i < count; i++) fprintf(f, "%s=%s\r\n", items[i].key, items[i].value);
-    fclose(f);
+    save_file_close(f, path);
 }
 
 const char *setting_get(const char *key, const char *def) {

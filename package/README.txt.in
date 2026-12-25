@@ -1,0 +1,22 @@
+Xibalba @VERSION@
+Pitfall: The Mayan Adventure (Windows 95, 1995) recompiled for today's computers: native 64-bit, SDL3, full screen,
+16:9 / 16:10 widescreen, Sharp / Faithful / CRT filters, console-style menus, modern controllers,
+continue from the last level, and the game in English, French, Italian, Spanish or Turkish.
+
+You need your own copy of the Pitfall: The Mayan Adventure Windows 95 CD (US release) as a disc image:
+.cue/.bin or .ccd/.img (with CD music), or .iso / a copy of the CD folder (no music). No game files are included.
+
+With RecompLauncher: add Xibalba, point it at your CD image, press Play.
+By hand: start @PROGRAM@ and choose your CD image when asked (or run once:
+  @COMMAND@ --prepare --game=<your .cue file>).
+macOS: the app is not notarized by Apple. If macOS blocks the first start, open System Settings > Privacy & Security,
+  scroll down and choose Open Anyway. Linux: x64, glibc 2.34 or later (2022 and newer systems).
+
+Controls: arrow keys move, W jump, E sling, Q whip, Space select item, Esc pause menu, Alt+Enter full screen.
+Controllers: A jump, B sling, X whip, Y select item, Start pause (remappable in Options > Controller).
+Settings and saves: @SAVES@
+
+Recomp and Turkish translation: MiAsimBilir. French, Italian and Spanish in-game texts are new; corrections welcome:
+https://github.com/miasimbilir/xibalba/issues
+Pitfall: The Mayan Adventure (c) 1995 Activision; Windows port (c) 1995 Kinesoft Development. Fan project.
+Third-party: SDL3 (zlib), dialog font derived from Liberation Sans/Serif (SIL OFL 1.1) - see licenses/.

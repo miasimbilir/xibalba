@@ -127,8 +127,22 @@ void present_init(const char *title) {
     if (!SDL_InitSubSystem(SDL_INIT_VIDEO)) fatal("SDL video init failed: %s", SDL_GetError());
     int h = 672, w = (int)(h * view_aspect() + 0.5f);
     const char *win_opt = SDL_getenv("PIT_WINDOW"); if (win_opt) SDL_sscanf(win_opt, "%dx%d", &w, &h);
-    if (!SDL_CreateWindowAndRenderer("Xibalba", w, h,   /* the game's own title is not used */
-                                     SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIDDEN, &win, &renderer))
+    SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIDDEN;
+#ifdef __APPLE__
+    flags |= SDL_WINDOW_HIGH_PIXEL_DENSITY;   /* Retina: draw in real pixels, not in points scaled up 2x */
+#endif
+    /* setting "renderer": auto (SDL's own order, Direct3D 11 first on Windows) or an SDL driver name such as direct3d12,
+     * opengl, vulkan, software. Logged first: a graphics driver that ends the process here leaves no other trace. */
+    const char *driver = setting_get("renderer", "auto");
+    if (SDL_strcasecmp(driver, "auto")) SDL_SetHint(SDL_HINT_RENDER_DRIVER, driver);
+    log_msg("present: opening the window, video driver %s, renderer %s", SDL_GetCurrentVideoDriver(), driver);
+    bool ok = SDL_CreateWindowAndRenderer("Xibalba", w, h, flags, &win, &renderer);   /* the game's own title is not used */
+    if (!ok && SDL_strcasecmp(driver, "auto")) {
+        log_msg("present: renderer %s failed (%s), trying the default", driver, SDL_GetError());
+        SDL_ResetHint(SDL_HINT_RENDER_DRIVER);
+        ok = SDL_CreateWindowAndRenderer("Xibalba", w, h, flags, &win, &renderer);
+    }
+    if (!ok)
         fatal("could not open SDL window: %s", SDL_GetError());
     SDL_SetRenderVSync(renderer, test_auto() ? 0 : 1);
     /* initial screen palette: black (GDI writes the system colors) */
@@ -357,8 +371,8 @@ static void render_frame(bool new_frame) {
     }
     int tw = last_pad_l + last_w + last_pad_r;      /* texture = frame + widescreen bars */
     if (filter_algo < 0) read_filter_setting();
-    if (filter_algo != UPSCALE_NEAREST) {           /* CPU pixel-art filter at 2x..4x, then linear fit */
-        int fk = (int)(dst.h / last_h); if (fk > 4) fk = 4; if (fk < 2) fk = 2;
+    if (filter_algo != UPSCALE_NEAREST) {           /* CPU pixel-art filter at 2x or 4x (all it supports), then linear fit */
+        int fk = dst.h / last_h >= 3 ? 4 : 2;
         if (!ftex || ftex_w != last_w * fk || ftex_h != last_h * fk) {
             if (ftex) SDL_DestroyTexture(ftex);
             ftex = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_XRGB8888, SDL_TEXTUREACCESS_STREAMING, last_w * fk, last_h * fk);

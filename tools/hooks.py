@@ -53,6 +53,7 @@ HOOKS = {
     0x446450: 'progress_level_load', # continue save/restore (src/hooks/progress.c), then PIT_START_LEVEL
     # ---- title screen (src/hooks/title.c): no attract demo and no "PRESS ANY KEY" while the start menu is open ----
     0x444b43: 'title_no_demo',
+    0x444b03: 'title_key',           # a key during the title animation opens the menu instead of starting a game
     0x442960: 'title_no_text',       # then ws_hud_text (widescreen HUD text position)
     # ---- pause also in the Simon rooms (src/hooks/title.c) ----
     0x445274: 'pause_in_simon_rooms',

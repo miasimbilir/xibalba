@@ -4,6 +4,15 @@
 #include "tables.h"
 #include <stdlib.h>
 #include <stdarg.h>
+#ifndef _WIN32
+#include <strings.h>
+#define _stricmp strcasecmp
+#endif
+#if defined(__linux__) && defined(__x86_64__) && defined(__GLIBC__)
+/* use the old versions of these two, so that the program also starts on systems with an older glibc */
+__asm__(".symver fmod,fmod@GLIBC_2.2.5");
+__asm__(".symver remainder,remainder@GLIBC_2.2.5");
+#endif
 
 uint8_t *M;
 CPU R;

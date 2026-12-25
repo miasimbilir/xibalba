@@ -13,7 +13,11 @@
 #include <SDL3/SDL.h>
 #include <stdlib.h>
 #include <signal.h>
+#ifdef _WIN32
 #include <process.h>
+#else
+#include <unistd.h>
+#endif
 
 char GAME_DIR[1024];
 
@@ -100,6 +104,9 @@ int main(int argc, char **argv) {
     if (dev_mode) LOG_FILE = fopen("xibalba-log.txt", "w");
     else { SDL_snprintf(path, sizeof path, "%s/xibalba-log.txt", data); LOG_FILE = fopen(path, "w"); }
     signal(SIGSEGV, crash_handler); signal(SIGILL, crash_handler); signal(SIGFPE, crash_handler);
+#ifdef SIGBUS
+    signal(SIGBUS, crash_handler);   /* macOS reports many bad memory accesses as SIGBUS */
+#endif
 
     if (dev_mode) {
         snprintf(GAME_DIR, sizeof GAME_DIR, "%s", argv[1]);

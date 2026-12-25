@@ -6,9 +6,9 @@ The name comes from the Maya underworld — the game's last stages are the Xibal
 
 ## What it adds
 
-* **Native 64-bit Windows program**, no compatibility settings, no 256-colour mode, no CD in the drive.
+* **Native 64-bit program for Windows, macOS and Linux**, no compatibility settings, no 256-colour mode, no CD in the drive.
 * **Full screen by default**, sharp integer scaling to any size; window mode in the options (Alt+Enter toggles).
-* **Widescreen 16:9 and 16:10**: the levels show more to the sides; the 4:3 screens (title, map, bonus rooms)
+* **Widescreen 16:9 and 16:10**: the levels show more to the sides; the 4:3 screens (title, bonus rooms)
   get faint carved side panels made from the game's own art.
 * **Filters**: Sharp, Faithful (MMPX pixel-art smoothing) and CRT (scanlines, curved glass, glow).
 * **Console-style menus** in the game's own font: a title menu, a pause menu on Esc / Start that works everywhere,
@@ -16,7 +16,9 @@ The name comes from the Maya underworld — the game's last stages are the Xibal
 * **Modern controllers** (Xbox, PlayStation, Switch and others through SDL3), remappable; in the Simon bonus rooms
   the matching buttons are shown under the 1 / 2 / 3 signs.
 * **Continue**: the game saves when a level starts; CONTINUE on the title menu takes you back there with your score,
-  lives and items. (The original had no saves.)
+  lives and items. (The original had no saves.) Starting a new game keeps the replaced save as `continue-previous.ini`.
+* **Game speed**: normal (the original's default, 58.8 Hz), or 70 Hz as in the original's 320x200 full screen with
+  "Sync Full Screen to Monitor" ticked — the whole game runs about 19% faster.
 * **Five languages, in the game itself**: English, French, Italian, Spanish and Turkish. The original only translated
   its Windows menus; here the in-game texts, level signs, cutscene lines and credits are translated too, with the
   accented and Turkish letters drawn from the game's own fonts. The Turkish translation is the author's; the French,
@@ -68,11 +70,24 @@ sh tools/build.sh                                       # → build/Release/xiba
 sh tests/run.sh --cases 50 --seed 11                    # optional: differential tests (~20 s)
 ```
 
+## Building (Linux, macOS)
+
+Requirements: a C compiler, CMake, Python 3 and SDL3 (`libsdl3-dev`, or `brew install sdl3`). Generate `gen/` with
+`tools/recompile.py` as above (`python3` instead of `py -3`), then:
+
+```sh
+sh tools/build-linux.sh     # → build-linux/xibalba      package: bash tools/package_linux.sh
+sh tools/build-macos.sh     # → build-macos/xibalba      package: bash tools/package_macos.sh
+```
+
+The macOS package needs `gen/icon_1024.png`, a copy of the `logo.png` made by `tools/make_icon.py`.
+
 ## Running
 
-Start `xibalba.exe`. On first start it asks for your CD image (`.cue`, `.ccd`, `.iso`, `.img`/`.bin`, or a folder
+Start `xibalba.exe` (Windows), `Xibalba.app` (macOS) or `./xibalba` (Linux). On first start it asks for your CD image (`.cue`, `.ccd`, `.iso`, `.img`/`.bin`, or a folder
 with a copy of the CD). Use a `.cue/.bin` or `.ccd/.img` image to keep the CD music; an `.iso` or a folder has no
-audio tracks. Data goes to `recompdata/` next to the program (or `RECOMPLAUNCHER_DATA`).
+audio tracks. Data goes to `recompdata/` next to the program, on macOS to
+`~/Library/Application Support/Xibalba/` (or `RECOMPLAUNCHER_DATA`).
 
 RecompLauncher integration: `xibalba --prepare --game=<image>` and `xibalba --identify --game=<image>`
 (see `package/recomplauncher.json`).
@@ -82,7 +97,7 @@ Default controls: arrow keys move, **W** jump, **E** sling, **Q** whip, **Space*
 item, Start pause — remappable in Options → Controller. In the Simon rooms X / Y / B (by position) act as 1 / 2 / 3.
 
 Settings live in `recompdata/saves/settings.ini` (`fullscreen`, `widescreen` 0/1/2, `filter` sharp/faithful/crt,
-`side_fill` glyph/black, `language` en/fr/it/es/tr) and can also be changed in the game's options or in RecompLauncher.
+`side_fill` glyph/black, `renderer` auto or an SDL driver such as direct3d12/opengl/software, `game_speed` normal/70hz, `language` en/fr/it/es/tr) and can also be changed in the game's options or in RecompLauncher.
 A Turkish system starts in Turkish.
 
 ### Developer switches
@@ -94,6 +109,7 @@ A Turkish system starts in Turkish.
 | `PIT_CAPTURE=dir`, `PIT_CAPTURE_INTERVAL=ms`, `PIT_CAPTURE_SCREEN=1`, `PIT_CAPTURE_FULL=1` | save presented frames as BMP |
 | `PIT_INPUT="ms:Key;ms:-Key;ms:CLICKx,y"` | scripted input |
 | `PIT_FPS=1` | log frames per second |
+| `PIT_DEBUG_CAMERA=1` | log the game's and the drawn camera of every frame (widescreen) |
 | `PIT_NO_AUDIO=1` | run without an audio device |
 | `PIT_CAPTURE_FINAL=1` | capture the final presented window image (after the filter) |
 | `PIT_START_LEVEL=n` | start directly at level n (testing) |

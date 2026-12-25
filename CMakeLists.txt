@@ -1,6 +1,7 @@
 cmake_minimum_required(VERSION 3.20)
 project(Xibalba C)
 set(CMAKE_C_STANDARD 11)
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded")   # C runtime inside the program: no Visual C++ Redistributable needed
 if(WIN32)
   list(APPEND CMAKE_PREFIX_PATH "${CMAKE_CURRENT_SOURCE_DIR}/third_party/sdl3")
 endif()
@@ -26,6 +27,20 @@ if(MSVC)
   target_compile_options(xibalba PRIVATE /W3 /wd4146 /wd4244 /wd4018 /utf-8)
   target_compile_definitions(xibalba PRIVATE _CRT_SECURE_NO_WARNINGS)
   target_compile_definitions(gamecode PRIVATE _CRT_SECURE_NO_WARNINGS)
+endif()
+if(NOT MSVC)
+  # The translated code is x86 integer arithmetic (wrap-around) over one byte array, and x87 results must not depend on
+  # fused multiply-add (arm64)
+  target_compile_options(gamecode PRIVATE -O2 -fwrapv -fno-strict-aliasing -ffp-contract=off -w)
+  target_compile_options(xibalba PRIVATE -O2 -fwrapv -fno-strict-aliasing -ffp-contract=off -Wall)
+  target_link_libraries(xibalba PRIVATE m)
+endif()
+if(APPLE)
+  set_target_properties(xibalba PROPERTIES BUILD_RPATH "@executable_path/../Frameworks" INSTALL_RPATH "@executable_path/../Frameworks")
+elseif(UNIX)
+  # the package carries libSDL3.so.0 next to the program
+  set_target_properties(xibalba PROPERTIES BUILD_RPATH "$ORIGIN" INSTALL_RPATH "$ORIGIN")
+  install(TARGETS xibalba RUNTIME DESTINATION .)   # used by tools/package_linux.sh: drops the build folder from the RPATH
 endif()
 if(WIN32)
   add_custom_command(TARGET xibalba POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different

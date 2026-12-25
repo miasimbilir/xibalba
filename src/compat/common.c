@@ -62,5 +62,27 @@ bool map_game_path(const char *game_path, char *real_path, size_t n) {
     return true;
 }
 
+/* ---------- safe replacement of small files ---------- */
+#ifdef _WIN32
+#include <io.h>
+#define file_sync(f) _commit(_fileno(f))
+#else
+#include <unistd.h>
+#define file_sync(f) fsync(fileno(f))
+#endif
+FILE *save_file_open(const char *path) {
+    char tmp[1300]; snprintf(tmp, sizeof tmp, "%s.tmp", path);
+    return fopen(tmp, "wb");
+}
+bool save_file_close(FILE *f, const char *path) {
+    char tmp[1300]; snprintf(tmp, sizeof tmp, "%s.tmp", path);
+    bool ok = !fflush(f) && !ferror(f) && !file_sync(f);   /* on the disk before the old file goes */
+    if (fclose(f)) ok = false;
+    if (ok && SDL_RenamePath(tmp, path)) return true;       /* replaces an existing file */
+    log_msg("could not write %s: %s", path, ok ? SDL_GetError() : "write error");
+    SDL_RemovePath(tmp);
+    return false;
+}
+
 /* ---------- clock ---------- */
 uint32_t ms_now(void) { return (uint32_t)SDL_GetTicks(); }

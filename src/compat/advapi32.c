@@ -1,8 +1,12 @@
 /* ADVAPI32 compatibility layer: the registry is emulated with a text file in the preferences folder (REGISTRY_FILE).
  * Format: each line is "key<TAB>value name<TAB>type<TAB>hex data". Keys are case-insensitive. */
 #include "common.h"
+#include <ctype.h>
 #include <SDL3/SDL.h>
 #include <stdlib.h>
+#ifndef _WIN32
+#define _strdup strdup
+#endif
 
 const char *saves_dir(void);   /* kernel32.c */
 
@@ -39,7 +43,7 @@ static Value *value_find(const char *key, const char *name) {
 }
 
 static void save(void) {
-    FILE *f = fopen(REGISTRY_FILE, "w");
+    FILE *f = save_file_open(REGISTRY_FILE);
     if (!f) { log_msg("could not write registry file: %s", REGISTRY_FILE); return; }
     for (int i = 0; i < key_count; i++) fprintf(f, "%s\t\t-\t\n", keys[i]);     /* type '-' = key only */
     for (int i = 0; i < value_count; i++) {
@@ -47,7 +51,7 @@ static void save(void) {
         for (uint32_t k = 0; k < values[i].size; k++) fprintf(f, "%02x", values[i].data[k]);
         fputc('\n', f);
     }
-    fclose(f);
+    save_file_close(f, REGISTRY_FILE);
 }
 static void value_put(const char *key, const char *name, uint32_t type, const uint8_t *data, uint32_t size) {
     Value *d = value_find(key, name);
@@ -73,7 +77,7 @@ static void load(void) {
         key_add_all(a);
         if (c[0] == '-') continue;
         uint32_t type = (uint32_t)atoi(c), n = 0; uint8_t data[2048];
-        for (; d[0] && d[1] && d[0] != '\n' && n < sizeof data; d += 2) { char h[3] = { d[0], d[1], 0 }; data[n++] = (uint8_t)strtoul(h, NULL, 16); }
+        for (; isxdigit((unsigned char)d[0]) && isxdigit((unsigned char)d[1]) && n < sizeof data; d += 2) { char h[3] = { d[0], d[1], 0 }; data[n++] = (uint8_t)strtoul(h, NULL, 16); }
         value_put(a, b, type, data, n);
     }
     fclose(f);

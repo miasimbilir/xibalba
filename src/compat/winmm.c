@@ -23,6 +23,7 @@ typedef void (*timer_fn)(void *ctx);
 typedef struct {
     int id;                 /* 0 = free */
     uint32_t interval, next;
+    uint32_t frac_us;       /* microseconds past `next` (only used with an interval that is not a whole millisecond) */
     bool periodic;
     timer_fn fn; void *ctx;   /* host callback */
     uint32_t proc, user;    /* or the game's TimeProc (fn == NULL) */
@@ -37,7 +38,7 @@ static int timer_add(uint32_t interval, bool periodic, timer_fn fn, void *ctx, u
     for (int i = 0; i < TIMER_MAX; i++) if (!timers[i].id) {
         if (interval < 1) interval = 1;
         if (++timer_last_id <= 0) timer_last_id = 1;
-        timers[i] = (Timer){ timer_last_id, interval, ms_now() + interval, periodic, fn, ctx, proc, user };
+        timers[i] = (Timer){ timer_last_id, interval, ms_now() + interval, 0, periodic, fn, ctx, proc, user };
         return timer_last_id;
     }
     log_msg("timer table full");
@@ -45,6 +46,20 @@ static int timer_add(uint32_t interval, bool periodic, timer_fn fn, void *ctx, u
 }
 int timer_register(uint32_t interval_ms, int periodic, timer_fn fn, void *ctx) { return timer_add(interval_ms, periodic != 0, fn, ctx, 0, 0); }
 void timer_remove(int id) { for (int i = 0; i < TIMER_MAX; i++) if (id && timers[i].id == id) timers[i].id = 0; }
+
+/* Game speed (setting "game_speed"). The logic runs from the game's 17 ms timer (58.8 Hz). The original's 320x200 full
+ * screen with "Sync Full Screen to Monitor" ticked ran it once per VGA refresh instead (mode 13h, 70.09 Hz): "70hz". */
+#define GAME_TICK_PROC 0x444c20u
+#define TICK_70HZ_US 14268u
+static int speed_70hz = -1;
+void game_speed_changed(void) { speed_70hz = -1; }
+static int64_t timer_step_us(const Timer *t) {
+    if (t->proc == GAME_TICK_PROC) {
+        if (speed_70hz < 0) { speed_70hz = !SDL_strcasecmp(setting_get("game_speed", "normal"), "70hz"); log_msg("game speed: %s", speed_70hz ? "70 Hz" : "normal"); }
+        if (speed_70hz) return TICK_70HZ_US;
+    }
+    return (int64_t)t->interval * 1000;
+}
 
 void timers_pump(void) {
     static bool inside;
@@ -54,15 +69,18 @@ void timers_pump(void) {
     for (int i = 0; i < TIMER_MAX; i++) {
         int id = timers[i].id;
         if (!id) continue;
-        int32_t late = (int32_t)(now - timers[i].next);
+        int64_t late = (int64_t)(int32_t)(now - timers[i].next) * 1000 - timers[i].frac_us, step = timer_step_us(&timers[i]);
         if (late < 0) continue;
-        uint32_t count = (uint32_t)late / timers[i].interval + 1;
+        int64_t count = late / step + 1;
         Timer z = timers[i];
-        if (z.periodic) timers[i].next += count * z.interval;      /* drop the backlog, keep the phase */
+        if (z.periodic) {                                          /* drop the backlog, keep the phase */
+            int64_t ahead = z.frac_us + count * step;
+            timers[i].next += (uint32_t)(ahead / 1000); timers[i].frac_us = (uint32_t)(ahead % 1000);
+        }
         else timers[i].id = 0;
         if (count > TIMER_CATCHUP) count = TIMER_CATCHUP;
         if (!z.periodic) count = 1;
-        for (uint32_t k = 0; k < count; k++) {
+        for (int64_t k = 0; k < count; k++) {
             if (z.fn) z.fn(z.ctx);
             else {
                 uint32_t arg[5] = { (uint32_t)id, 0, z.user, 0, 0 };    /* TimeProc(uID, uMsg, dwUser, dw1, dw2) */

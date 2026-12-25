@@ -34,28 +34,34 @@ bool game_menu_enabled(void) { return true; }   /* the old "windows" menu style 
 enum { L_PAUSED, L_RESUME, L_OPTIONS, L_LEVELS, L_QUIT, L_NEW_GAME, L_YES, L_NO, L_BACK, L_DIFFICULTY, L_SFX_VOLUME,
        L_MUSIC_VOLUME, L_LANGUAGE, L_KEYBOARD, L_GAMEPAD, L_DISPLAY, L_FULLSCREEN, L_WIDESCREEN, L_MENU_STYLE, L_ON, L_OFF,
        L_GAME, L_WINDOWS, L_PRESS_KEY, L_PRESS_BUTTON, L_RESTART, L_BUTTON, L_QUIT_ASK, L_ABANDON, L_CONTROLS, L_JOYSTICK,
-       L_FILTER, L_SHARP, L_FAITHFUL, L_CRT, L_START, L_CONTROLLER, L_NO_CONTROLLER, L_CONTINUE, L_OVERWRITE, L_COUNT };
+       L_FILTER, L_SHARP, L_FAITHFUL, L_CRT, L_START, L_CONTROLLER, L_NO_CONTROLLER, L_CONTINUE, L_OVERWRITE,
+       L_SPEED, L_SPEED_NORMAL, L_SPEED_70HZ, L_COUNT };
 static const char *const LABELS[LANG_COUNT][L_COUNT] = {   /* EN FR IT ES (the game's), TR (UTF-8) */
     { "PAUSED", "RESUME", "OPTIONS", "LEVEL SELECT", "QUIT", "NEW GAME", "YES", "NO", "BACK", "DIFFICULTY", "EFFECTS VOLUME",
       "MUSIC VOLUME", "LANGUAGE", "KEYBOARD", "GAMEPAD", "DISPLAY", "FULL SCREEN", "WIDESCREEN", "MENU STYLE", "ON", "OFF",
       "GAME", "WINDOWS", "PRESS A KEY", "PRESS A BUTTON", "RESTART TO APPLY", "BUTTON", "QUIT THIS ADVENTURE?", "ABANDON THE CURRENT GAME?", "CONTROLS", "JOYSTICK",
-      "FILTER", "SHARP", "FAITHFUL", "CRT", "START", "CONTROLLER", "NO CONTROLLER", "CONTINUE", "START A NEW GAME? YOUR SAVED PROGRESS WILL BE LOST." },
+      "FILTER", "SHARP", "FAITHFUL", "CRT", "START", "CONTROLLER", "NO CONTROLLER", "CONTINUE", "START A NEW GAME? YOUR SAVED PROGRESS WILL BE LOST.",
+      "GAME SPEED", "NORMAL", "FAST 70 HZ" },
     { "PAUSE", "REPRENDRE", "OPTIONS", "CHOIX DU NIVEAU", "QUITTER", "NOUVEAU JEU", "OUI", "NON", "RETOUR", "DIFFICULTE", "VOLUME EFFETS",
       "VOLUME MUSIQUE", "LANGUE", "CLAVIER", "MANETTE", "AFFICHAGE", "PLEIN ECRAN", "ECRAN LARGE", "STYLE DE MENU", "OUI", "NON",
       "JEU", "WINDOWS", "APPUYEZ SUR UNE TOUCHE", "APPUYEZ SUR UN BOUTON", "REDEMARRER POUR APPLIQUER", "BOUTON", "QUITTER L'AVENTURE?", "ABANDONNER LA PARTIE?", "COMMANDES", "MANETTE",
-      "FILTRE", "NET", "FIDELE", "CRT", "JOUER", "MANETTE", "AUCUNE MANETTE", "CONTINUER", "NOUVELLE PARTIE? LA PROGRESSION SAUVEGARDEE SERA PERDUE." },
+      "FILTRE", "NET", "FIDELE", "CRT", "JOUER", "MANETTE", "AUCUNE MANETTE", "CONTINUER", "NOUVELLE PARTIE? LA PROGRESSION SAUVEGARDEE SERA PERDUE.",
+      "VITESSE DU JEU", "NORMALE", "RAPIDE 70 HZ" },
     { "PAUSA", "RIPRENDI", "OPZIONI", "SCELTA LIVELLO", "ESCI", "NUOVA PARTITA", "SI", "NO", "INDIETRO", "DIFFICOLTA", "VOLUME EFFETTI",
       "VOLUME MUSICA", "LINGUA", "TASTIERA", "GAMEPAD", "SCHERMO", "SCHERMO INTERO", "PANORAMICO", "STILE MENU", "SI", "NO",
       "GIOCO", "WINDOWS", "PREMI UN TASTO", "PREMI UN PULSANTE", "RIAVVIA PER APPLICARE", "PULSANTE", "USCIRE DALL'AVVENTURA?", "ABBANDONARE LA PARTITA?", "COMANDI", "JOYSTICK",
-      "FILTRO", "NITIDO", "FEDELE", "CRT", "GIOCA", "CONTROLLER", "NESSUN CONTROLLER", "CONTINUA", "NUOVA PARTITA? I PROGRESSI SALVATI ANDRANNO PERSI." },
+      "FILTRO", "NITIDO", "FEDELE", "CRT", "GIOCA", "CONTROLLER", "NESSUN CONTROLLER", "CONTINUA", "NUOVA PARTITA? I PROGRESSI SALVATI ANDRANNO PERSI.",
+      "VELOCITA GIOCO", "NORMALE", "VELOCE 70 HZ" },
     { "PAUSA", "CONTINUAR", "OPCIONES", "ELEGIR NIVEL", "SALIR", "JUEGO NUEVO", "SI", "NO", "VOLVER", "DIFICULTAD", "VOLUMEN EFECTOS",
       "VOLUMEN MUSICA", "IDIOMA", "TECLADO", "MANDO", "PANTALLA", "PANTALLA COMPLETA", "PANORAMICA", "ESTILO DE MENU", "SI", "NO",
       "JUEGO", "WINDOWS", "PULSA UNA TECLA", "PULSA UN BOTON", "REINICIA PARA APLICAR", "BOTON", "SALIR DE LA AVENTURA?", "ABANDONAR LA PARTIDA?", "CONTROLES", "MANDO",
-      "FILTRO", "NITIDO", "FIEL", "CRT", "JUGAR", "MANDO", "SIN MANDO", "CONTINUAR", "PARTIDA NUEVA? SE PERDERA EL PROGRESO GUARDADO." },
+      "FILTRO", "NITIDO", "FIEL", "CRT", "JUGAR", "MANDO", "SIN MANDO", "CONTINUAR", "PARTIDA NUEVA? SE PERDERA EL PROGRESO GUARDADO.",
+      "VELOCIDAD", "NORMAL", "RAPIDA 70 HZ" },
     { "DURAKLATILDI", "DEVAM", "SEÇENEKLER", "BÖLÜM SEÇ", "ÇIKIŞ", "YENİ OYUN", "EVET", "HAYIR", "GERİ", "ZORLUK", "EFEKT SESİ",
       "MÜZİK SESİ", "DİL", "KLAVYE", "OYUN KOLU", "EKRAN", "TAM EKRAN", "GENİŞ EKRAN", "MENÜ STİLİ", "AÇIK", "KAPALI",
       "OYUN", "WINDOWS", "BİR TUŞA BAS", "BİR DÜĞMEYE BAS", "UYGULAMAK İÇİN YENİDEN BAŞLAT", "DÜĞME", "MACERADAN ÇIKILSIN MI?", "OYUNDAN VAZGEÇİLSİN Mİ?", "KONTROLLER", "JOYSTICK",
-      "FİLTRE", "KESKİN", "ASLINA UYGUN", "CRT", "BAŞLA", "OYUN KOLU", "OYUN KOLU YOK", "DEVAM ET", "YENİ OYUN BAŞLASIN MI? KAYITLI İLERLEMEN SİLİNECEK." },
+      "FİLTRE", "KESKİN", "ASLINA UYGUN", "CRT", "BAŞLA", "OYUN KOLU", "OYUN KOLU YOK", "DEVAM ET", "YENİ OYUN BAŞLASIN MI? KAYITLI İLERLEMEN SİLİNECEK.",
+      "OYUN HIZI", "NORMAL", "HIZLI 70 HZ" },
 };
 static int lang(void) { return xb_lang(); }
 /* Turkish replaces the game's own Windows-side wording (dialogs, menus, string table; lang/tr.txt s./d./m. keys):
@@ -294,7 +300,7 @@ static bool static_label(Window *page, int idx, char *o, int n) {
 }
 
 /* option items (console order first: MUSIC VOLUME, DIFFICULTY, CONTROLS; then the PC/Xibalba extras) */
-enum { R_MUSIC_VOL, R_DIFFICULTY, R_CONTROLS, R_PAD, R_MUSIC, R_AMBIENT, R_SFX, R_SFX_VOL, R_LANGUAGE, R_FULLSCREEN, R_WIDESCREEN, R_FILTER, R_MENU_STYLE };
+enum { R_MUSIC_VOL, R_DIFFICULTY, R_CONTROLS, R_PAD, R_MUSIC, R_AMBIENT, R_SFX, R_SFX_VOL, R_LANGUAGE, R_FULLSCREEN, R_WIDESCREEN, R_FILTER, R_MENU_STYLE, R_LINK, R_SPEED };
 static const uint32_t KEY_IDS[8] = { 1038, 1037, 1039, 1041, 1033, 1034, 1035, 1036 };   /* Jump Shoot Whip Select Up Down Left Right */
 static const uint32_t LANG_IDS[4] = { 1027, 1028, 1029, 1030 };
 static const char *const LANG_NAMES[LANG_COUNT] = { "ENGLISH", "FRANÇAIS", "ITALIANO", "ESPAÑOL", "TÜRKÇE" };
@@ -304,11 +310,13 @@ static int option_rows(int *r) {
     bool snd = ctl(1008, 1008) != NULL;
     if (snd) r[n++] = R_MUSIC_VOL;
     if (ctl(1005, 1005)) r[n++] = R_DIFFICULTY;
+    r[n++] = R_SPEED;
     if (ctl(1038, 1038)) r[n++] = R_CONTROLS;
     r[n++] = R_PAD;                                   /* our controller list (game_menu_pad.c), not the game's joystick page */
     if (snd) { r[n++] = R_MUSIC; r[n++] = R_AMBIENT; r[n++] = R_SFX; r[n++] = R_SFX_VOL; }
     if (ctl(1027, 1027)) r[n++] = R_LANGUAGE;
     r[n++] = R_FULLSCREEN; r[n++] = R_WIDESCREEN; r[n++] = R_FILTER;
+    if (from_title()) r[n++] = R_LINK;                /* not during a game */
     return n;
 }
 static Window *row_ctl(int row) {
@@ -327,12 +335,18 @@ static const char *onoff(bool v) { return T(v ? L_ON : L_OFF); }
 /* setting "filter": 0 sharp, 1 faithful, 2 smooth (window_present.c) */
 static const char *const FILTERS[3] = { "sharp", "faithful", "crt" };   /* "smooth" (xBR) was removed */
 static int filter_index(void) { const char *f = setting_get("filter", "sharp"); if (!SDL_strcasecmp(f, "smooth")) return 1; for (int i = 1; i < 3; i++) if (!SDL_strcasecmp(f, FILTERS[i])) return i; return 0; }
+/* setting "game_speed": normal, 70hz (winmm.c) */
+static bool speed_70hz(void) { return !SDL_strcasecmp(setting_get("game_speed", "normal"), "70hz"); }
+void game_speed_changed(void);   /* winmm.c */
 static void row_label(int row, char *o, int n) {
     Window *c = row_ctl(row);
     int id = row == R_MUSIC_VOL ? L_MUSIC_VOLUME : row == R_DIFFICULTY ? L_DIFFICULTY : row == R_CONTROLS ? L_CONTROLS : row == R_PAD ? L_CONTROLLER :
              row == R_SFX_VOL ? L_SFX_VOLUME : row == R_LANGUAGE ? L_LANGUAGE : row == R_FULLSCREEN ? L_FULLSCREEN : row == R_WIDESCREEN ? L_WIDESCREEN :
-             row == R_FILTER ? L_FILTER : row == R_MENU_STYLE ? L_MENU_STYLE : -1;
-    if (id >= 0) SDL_strlcpy(o, T(id), (size_t)n);
+             row == R_FILTER ? L_FILTER : row == R_MENU_STYLE ? L_MENU_STYLE : row == R_SPEED ? L_SPEED : -1;
+    if (row == R_LINK) SDL_strlcpy(o, "RECOMP: MIASIMBILIR", (size_t)n);
+    else if (row == R_AMBIENT && lang() == LANG_IT) SDL_strlcpy(o, "SUONI AMBIENTE CD", (size_t)n);    /* the game's own */
+    else if (row == R_AMBIENT && lang() == LANG_ES) SDL_strlcpy(o, "SONIDO AMBIENTE CD", (size_t)n);   /* wording leaves no room for the values */
+    else if (id >= 0) SDL_strlcpy(o, T(id), (size_t)n);
     else if (c) {                                      /* the game's own wording: SOUND EFFECTS, CD MUSIC, CD AMBIENT SOUNDS */
         char key[32]; SDL_snprintf(key, sizeof key, "d.205.%d", row == R_SFX ? 1008 : row == R_MUSIC ? 1010 : 1023);
         const char *t = tr_key(key); trim_label(t ? t : c->text, o, n);
@@ -355,9 +369,10 @@ static void row_value(int row, char *o, int n) {
     case R_SFX_VOL: case R_MUSIC_VOL: if (c) SDL_snprintf(o, (size_t)n, "%d", vol_level(c)); return;
     case R_FULLSCREEN: SDL_strlcpy(o, onoff(fullscreen_now()), (size_t)n); return;
     case R_WIDESCREEN: SDL_strlcpy(o, WIDE[SDL_clamp(setting_get_int("widescreen", 0), 0, 2)], (size_t)n); return;
+    case R_SPEED: SDL_strlcpy(o, T(speed_70hz() ? L_SPEED_70HZ : L_SPEED_NORMAL), (size_t)n); return;
     case R_FILTER: SDL_strlcpy(o, T(L_SHARP + filter_index()), (size_t)n); return;
     case R_MENU_STYLE: SDL_strlcpy(o, game_menu_enabled() ? T(L_GAME) : T(L_WINDOWS), (size_t)n); return;
-    case R_CONTROLS: case R_PAD: return;
+    case R_CONTROLS: case R_PAD: case R_LINK: return;
     default: if (c) SDL_strlcpy(o, onoff(c->state != 0), (size_t)n); return;
     }
 }
@@ -416,7 +431,7 @@ static int items(Item *it) {
         for (int i = 0; i < nr; i++) {
             row_label(r[i], it[n].label, 64); row_value(r[i], it[n].value, 96); it[n].tag = r[i];
             Window *c = row_ctl(r[i]); it[n].disabled = c && c->disabled;
-            it[n].changeable = r[i] != R_CONTROLS && r[i] != R_PAD;
+            it[n].changeable = r[i] != R_CONTROLS && r[i] != R_PAD && r[i] != R_LINK;
             n++;
         }
         break;
@@ -486,9 +501,10 @@ static void change(int dir) {
     case R_SFX_VOL: case R_MUSIC_VOL:
         if (c && !c->disabled) { int range = c->tb_max - c->tb_min, lvl = SDL_clamp(vol_level(c) + dir, 0, 9); dlg_track_set(c->h, c->tb_max - (range * lvl + 4) / 9); dlg_changed(); }
         return;
-    case R_CONTROLS: case R_PAD: return;
+    case R_CONTROLS: case R_PAD: case R_LINK: return;
     case R_FULLSCREEN: setting_set_int("fullscreen", !fullscreen_now()); present_apply_display_settings(); dlg_changed(); return;
     case R_WIDESCREEN: setting_set_int("widescreen", (SDL_clamp(setting_get_int("widescreen", 0), 0, 2) + (dir < 0 ? 2 : 1)) % 3); present_apply_display_settings(); dlg_changed(); return;
+    case R_SPEED: setting_set("game_speed", speed_70hz() ? "normal" : "70hz"); game_speed_changed(); dlg_changed(); return;
     case R_FILTER: setting_set("filter", FILTERS[(filter_index() + (dir < 0 ? 2 : 1)) % 3]); present_apply_display_settings(); dlg_changed(); return;
     case R_MENU_STYLE: setting_set("menu_style", game_menu_enabled() ? "windows" : "game"); dlg_changed(); return;
     default: if (c && c->kind == CTL_BUTTON && !c->disabled) dlg_click(c->h); return;
@@ -500,6 +516,11 @@ static void move_sel(int dir) {
     Item it[ITEM_MAX]; int n = items(it); if (n <= 0) return;
     s->sel = ((s->sel + dir) % n + n) % n;            /* wraps around */
     dlg_changed();
+}
+/* the maker's page, in the player's browser; automated runs only log it */
+static void open_link(void) {
+    log_msg("link: " APP_LINK);
+    if (!test_auto() && !SDL_OpenURL(APP_LINK)) log_msg("link: cannot open it: %s", SDL_GetError());
 }
 /* Enter on the selected line */
 static void activate(void) {
@@ -517,12 +538,13 @@ static void activate(void) {
     case S_CONFIRM: if (tag == T_YES) do_action(confirm_act, confirm_cmd); else pop(); return;
     case S_LEVELS:
         if (game_in_progress()) { const char *m = GS(ADDR_ABANDON); char q[160]; tr_copy(q, sizeof q, "s.232", *m ? m : T(L_ABANDON)); ask(ACT_COMMAND, tag, q); }
-        else if (from_title() && progress_have_save()) ask(ACT_COMMAND, tag, T(L_OVERWRITE));   /* a level start replaces the save */
+        else if (progress_have_save()) ask(ACT_COMMAND, tag, T(L_OVERWRITE));   /* a level start replaces the save */
         else do_action(ACT_COMMAND, tag);
         return;
     case S_OPTIONS:
         if (tag == R_CONTROLS) push(S_KEYS, 0);
         else if (tag == R_PAD) push(S_PAD, 0);
+        else if (tag == R_LINK) open_link();
         else if (tag != R_MUSIC_VOL && tag != R_SFX_VOL) change(1);
         return;
     case S_KEYS: start_capture(key_ctl(tag), 1000 + tag); return;
@@ -838,7 +860,7 @@ void game_menu_render(uint32_t *layer, const char *loading_text) {
 #define TITLE_LEVEL    15u
 #define TITLE_HOLD     0x240u
 #define TITLE_READY    0x173u   /* logo landed, "PRESS ANY KEY" starts blinking */
-static uint64_t start_force_until, title_quiet_until;
+static uint64_t start_force_until, start_retry_until, title_quiet_until;
 static bool title_screen(void) { return R32(ADDR_LEVEL) == TITLE_LEVEL && R32(ADDR_DEMO_PTR) >= 0x800; }
 int game_menu_async_key(uint32_t vk) {
     (void)vk;
@@ -850,8 +872,14 @@ static void title_start(void) {
     log_msg("game menu: start");
     while (depth) pop();
     uint64_t t = SDL_GetTicks();
-    start_force_until = t + 250; title_quiet_until = t + 3000;
+    start_force_until = t + 250; start_retry_until = title_quiet_until = t + 3000;
     if (main_window()) { post_message(main_window(), WM_KEYDOWN_, 0x0D, 0x001C0001u); post_message(main_window(), 0x101, 0x0D, 0xC01C0001u); }
+}
+/* hook title_key: opens the start menu early; false = the game may start (START was just chosen) */
+bool game_menu_title_key(void) {
+    if (!game_menu_enabled() || !title_screen() || SDL_GetTicks() < title_quiet_until) { start_retry_until = 0; return false; }
+    if (depth == 0 && !quit_dlg && !sheet) { push(S_TITLE, 0); log_msg("game menu: title menu (key)"); }
+    return true;
 }
 static void run_pending(void);
 void game_menu_tick(void) {
@@ -859,6 +887,9 @@ void game_menu_tick(void) {
     if (!game_menu_enabled() || quit_dlg || sheet) return;
     uint64_t t = SDL_GetTicks();
     bool title = title_screen();
+    /* while the logo is falling the title script can swallow the START key: repeat it until the game takes it (title_key) */
+    if (!title) start_retry_until = 0;
+    else if (t < start_retry_until) W32(0x46fb50u, 1);
     /* show it only once the title animation is over (Harry's run, the PITFALL logo has dropped): that is when the
      * game itself starts blinking "PRESS ANY KEY TO START" (counter 0x173) */
     if (title && depth == 0 && t >= title_quiet_until && R32(ADDR_COUNTER) >= TITLE_READY) { push(S_TITLE, 0); log_msg("game menu: title menu"); }
@@ -919,6 +950,11 @@ static void run_pending(void) {
 
 uint32_t game_menu_quit_dialog(uint32_t hdlg) {
     Window *p = win_get(hdlg); if (!p) return 2;
+    if (title_screen()) {   /* Esc or the controller's Start while the logo is falling: no game to pause, open the start menu */
+        win_destroy(hdlg);
+        game_menu_title_key();
+        return 2;
+    }
     p->visible = false; p->modal = true;
     uint32_t saved_dlg = quit_dlg; int saved_base = pause_base; bool saved_done = pause_done;
     quit_dlg = hdlg; pause_done = false; pause_base = depth;

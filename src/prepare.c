@@ -18,6 +18,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
+#ifndef _WIN32
+#define _fseeki64 fseeko          /* off_t is 64-bit on the platforms we build for */
+#endif
 
 /* ------------------------------------------------------------ SHA-256 (verification) */
 typedef struct { uint32_t h[8]; uint64_t n; uint8_t b[64]; size_t k; } Sha;
@@ -67,7 +70,8 @@ static void progress(double o, const char *m) {
 }
 static int64_t file_size(const char *p) { SDL_PathInfo i; return SDL_GetPathInfo(p, &i) ? (int64_t)i.size : -1; }
 static const char *extension(const char *p) { const char *n = strrchr(p, '.'); const char *s = strrchr(p, '/'), *t = strrchr(p, '\\');
-    if (t > s) s = t; return n && (!s || n > s) ? n + 1 : ""; }
+    if (t > s) s = t;
+    return n && (!s || n > s) ? n + 1 : ""; }
 static void folder_of(const char *p, char *o, size_t n) {
     SDL_strlcpy(o, p, n);
     char *s = strrchr(o, '/'), *t = strrchr(o, '\\'); if (t > s) s = t;
@@ -102,7 +106,8 @@ static bool read_cue(const char *path, char *reason, size_t reason_size) {
     char folder[1024]; folder_of(path, folder, sizeof folder);
     char line[1200], file[1024] = ""; Track *c = NULL; track_count = 0;
     while (fgets(line, sizeof line, f)) {
-        char *p = line; while (isspace((unsigned char)*p)) p++;
+        char *p = line; if (!strncmp(p, "\xEF\xBB\xBF", 3)) p += 3;   /* UTF-8 byte order mark */
+        while (isspace((unsigned char)*p)) p++;
         if (!SDL_strncasecmp(p, "FILE", 4)) {
             char name[1024] = ""; char *q = strchr(p, '"');
             if (q) { char *r = strchr(q + 1, '"'); if (r) { *r = 0; SDL_strlcpy(name, q + 1, sizeof name); } }
@@ -133,6 +138,7 @@ static bool read_cue(const char *path, char *reason, size_t reason_size) {
             tracks[i].end = b / tracks[i].sector_size;
         }
     }
+    if (!track_count) SDL_snprintf(reason, reason_size, "No tracks listed in %s", path);
     return track_count > 0;
 }
 
@@ -157,6 +163,7 @@ static bool read_ccd(const char *path, char *reason, size_t reason_size) {
     int64_t total = file_size(img) / 2352;
     for (int i = 0; i < track_count; i++)
         tracks[i].end = i + 1 < track_count ? (tracks[i + 1].i0 >= 0 ? tracks[i + 1].i0 : tracks[i + 1].start) : total;
+    if (!track_count) SDL_snprintf(reason, reason_size, "No tracks listed in %s", path);
     return track_count > 0;
 }
 
@@ -248,7 +255,13 @@ const char *data_dir(void) {
     if (g_data_dir[0]) return g_data_dir;
     const char *e = SDL_getenv("RECOMPLAUNCHER_DATA");
     if (e && *e) SDL_snprintf(g_data_dir, sizeof g_data_dir, "%s", e);
+#ifdef __APPLE__
+    else {      /* the app bundle must stay untouched: ~/Library/Application Support/Xibalba */
+        char *p = SDL_GetPrefPath(NULL, "Xibalba"); SDL_strlcpy(g_data_dir, p ? p : ".", sizeof g_data_dir); SDL_free(p);
+    }
+#else
     else { const char *b = SDL_GetBasePath(); SDL_snprintf(g_data_dir, sizeof g_data_dir, "%srecompdata", b ? b : ""); }
+#endif
     size_t L = strlen(g_data_dir); while (L && (g_data_dir[L - 1] == '/' || g_data_dir[L - 1] == '\\')) g_data_dir[--L] = 0;
     SDL_CreateDirectory(g_data_dir);
     return g_data_dir;
@@ -364,7 +377,7 @@ static int run_prepare(const char *game, bool identify_only, char *reason, size_
     bool moved = false;
     for (int d = 0; d < 40 && !(moved = SDL_RenamePath(tmp, dest)); d++) SDL_Delay(100);
     if (!moved) { printf("Could not move %s to %s (%s)\n", tmp, dest, SDL_GetError()); SDL_RenamePath(old_dir, dest); return 4; }
-    /* delete game.old (only the layout we wrote: ASSETS/*, cdaudio/*) */
+    /* delete game.old (only the layout we wrote: files in ASSETS and cdaudio) */
     const char *alt[] = { "ASSETS", "cdaudio" };
     for (int k = 0; k < 2; k++) {
         char d[1400]; SDL_snprintf(d, sizeof d, "%s/%s", old_dir, alt[k]);

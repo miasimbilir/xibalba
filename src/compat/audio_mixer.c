@@ -26,6 +26,7 @@ bool wav_parse(const uint8_t *g, uint32_t n, WavInfo *w) {
             w->data = g + body; w->size = size - size % (uint32_t)(w->channels * w->bits / 8);
             return true;
         }
+        if (size > n - body) return false;                         /* damaged: would run past the end (or wrap around) */
         p = body + size + (size & 1);
     }
     return false;

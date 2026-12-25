@@ -63,12 +63,16 @@
   "system": {
     "windows": {
       "version": "10"
+    },
+    "macos": {
+      "version": "11"
     }
   },
   "saves": [
     "{data}/saves/registry.ini",
     "{data}/saves/settings.ini",
-    "{data}/saves/continue.ini"
+    "{data}/saves/continue.ini",
+    "{data}/saves/continue-previous.ini"
   ],
   "folders": {
     "game": [
@@ -128,7 +132,7 @@
       "defaults": {
         "widescreen": "0"
       },
-      "help": "16:9 and 16:10 show more of each level to the sides. Title, map and bonus-room screens stay 4:3.",
+      "help": "16:9 and 16:10 show more of each level to the sides. Title and bonus-room screens stay 4:3.",
       "choices": [
         {
           "label": "4:3 (original)",
@@ -198,6 +202,64 @@
           "label": "Black",
           "set": {
             "side_fill": "black"
+          }
+        }
+      ]
+    },
+    {
+      "id": "renderer",
+      "label": "Graphics driver",
+      "group": "Video",
+      "defaults": {
+        "renderer": "auto"
+      },
+      "help": "Leave this on Automatic unless the game closes while it opens its window.",
+      "choices": [
+        {
+          "label": "Automatic",
+          "set": {
+            "renderer": "auto"
+          }
+        },
+        {
+          "label": "Direct3D 12 (Windows)",
+          "set": {
+            "renderer": "direct3d12"
+          }
+        },
+        {
+          "label": "OpenGL",
+          "set": {
+            "renderer": "opengl"
+          }
+        },
+        {
+          "label": "Software (slow)",
+          "set": {
+            "renderer": "software"
+          }
+        }
+      ]
+    },
+    {
+      "id": "speed",
+      "label": "Game speed",
+      "group": "Game",
+      "defaults": {
+        "game_speed": "normal"
+      },
+      "help": "Fast (70 Hz) is the speed of the original's 320x200 full screen with Sync Full Screen to Monitor ticked: the whole game runs about 19% faster.",
+      "choices": [
+        {
+          "label": "Normal",
+          "set": {
+            "game_speed": "normal"
+          }
+        },
+        {
+          "label": "Fast (70 Hz)",
+          "set": {
+            "game_speed": "70hz"
           }
         }
       ]

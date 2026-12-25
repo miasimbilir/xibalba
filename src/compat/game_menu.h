@@ -13,6 +13,7 @@
 
 /* ---- game_menu.c ---- */
 bool game_menu_enabled(void);                       /* menu_style != "windows" */
+bool game_menu_title_key(void);                     /* a key on the title screen: true = the start menu takes it */
 bool game_menu_title_open(void);                    /* the start menu over the title screen is open */
 bool game_menu_active(void);                        /* a game-style menu screen is open */
 uint32_t game_menu_quit_dialog(uint32_t hdlg);      /* pause menu in place of the quit dialog; returns the EndDialog result */
