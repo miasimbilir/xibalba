@@ -4,6 +4,8 @@
 (Activision / Kinesoft), made by **statically recompiling** the original `PITFALL.EXE` into C and running it on top of SDL3.
 The name comes from the Maya underworld — the game's last stages are the Xibalba Falls.
 
+https://github.com/user-attachments/assets/976e8030-5333-4139-ac48-20f5d3ca2477
+
 ## What it adds
 
 * **Native 64-bit program for Windows, macOS and Linux**, no compatibility settings, no 256-colour mode, no CD in the drive.
