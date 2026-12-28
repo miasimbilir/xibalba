@@ -59,8 +59,9 @@ int  timer_register(uint32_t interval_ms, int periodic, timer_fn fn, void *ctx);
 void timer_remove(int id);
 /* Xibalba's own settings: {data}/saves/settings.ini (settings.c). PIT_SET_<key> env var overrides for one run. */
 const char *setting_get(const char *key, const char *def);
-/* lang.c: the language the player sees; LANG_TR is Xibalba's own (the game has EN/FR/IT/ES on its Windows side only) */
-enum { LANG_EN, LANG_FR, LANG_IT, LANG_ES, LANG_TR, LANG_COUNT };
+/* lang.c: the language the player sees; LANG_DE and LANG_TR are Xibalba's own (the game has EN/FR/IT/ES, on its Windows side only) */
+enum { LANG_EN, LANG_FR, LANG_IT, LANG_ES, LANG_DE, LANG_TR, LANG_COUNT };
+#define LANG_IS_OWN(l) ((l) >= LANG_DE)   /* the game stays on English underneath, we replace its Windows-side texts */
 int  xb_lang(void);
 const char *xb_lang_code(int lang);
 void xb_lang_first_start(void);   /* start-up: sync the game's own language option */

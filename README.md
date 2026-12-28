@@ -19,10 +19,10 @@ The name comes from the Maya underworld — the game's last stages are the Xibal
   lives and items. (The original had no saves.) Starting a new game keeps the replaced save as `continue-previous.ini`.
 * **Game speed**: normal (the original's default, 58.8 Hz), or 70 Hz as in the original's 320x200 full screen with
   "Sync Full Screen to Monitor" ticked — the whole game runs about 19% faster.
-* **Five languages, in the game itself**: English, French, Italian, Spanish and Turkish. The original only translated
+* **Six languages, in the game itself**: English, French, German, Italian, Spanish and Turkish. The original only translated
   its Windows menus; here the in-game texts, level signs, cutscene lines and credits are translated too, with the
   accented and Turkish letters drawn from the game's own fonts. The Turkish translation is the author's; the French,
-  Italian and Spanish in-game texts are new and still want a native speaker's eye — corrections are welcome in the
+  German, Italian and Spanish texts are new and still want a native speaker's eye — corrections are welcome in the
   issues.
 * **RecompLauncher Easy Setup**: pick your CD image once and press Play (`package/recomplauncher.json`).
 
@@ -97,8 +97,8 @@ Default controls: arrow keys move, **W** jump, **E** sling, **Q** whip, **Space*
 item, Start pause — remappable in Options → Controller. In the Simon rooms X / Y / B (by position) act as 1 / 2 / 3.
 
 Settings live in `recompdata/saves/settings.ini` (`fullscreen`, `widescreen` 0/1/2, `filter` sharp/faithful/crt,
-`side_fill` glyph/black, `renderer` auto or an SDL driver such as direct3d12/opengl/software, `game_speed` normal/70hz, `language` en/fr/it/es/tr) and can also be changed in the game's options or in RecompLauncher.
-A Turkish system starts in Turkish.
+`side_fill` glyph/black, `renderer` auto or an SDL driver such as direct3d12/opengl/software, `game_speed` normal/70hz, `language` auto/en/fr/it/es/de/tr) and can also be changed in the game's options or in RecompLauncher.
+By default the game starts in the system's language when it has it, otherwise in English.
 
 ### Developer switches
 
@@ -124,7 +124,7 @@ A Turkish system starts in Turkish.
 * Code in this repository: MIT (see `LICENSE`).
 * SDL3: zlib license.
 * The dialog font is rasterized from Liberation Sans/Serif (SIL Open Font License 1.1).
-* Translations (`lang/`): MiAsimBilir (Turkish); French, Italian and Spanish in-game texts made for this project.
+* Translations (`lang/`): MiAsimBilir (Turkish); French, German, Italian and Spanish texts made for this project.
 * Pitfall: The Mayan Adventure © 1995 Activision; the Windows port © 1995 Kinesoft Development. This project
   repository contains no game data and no game code: `gen/` is generated locally from your own `PITFALL.EXE`.
   The game's graphics, sound, music and levels are always read from your own CD.

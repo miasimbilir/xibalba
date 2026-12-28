@@ -2,17 +2,17 @@
  *
  * The original game has four languages (registry Option_Language -> [0x46ed00]: 0 English, 1 French, 2 Italian,
  * 3 Spanish), but they only change its Windows side (menus, dialogs, message boxes); the texts drawn inside the
- * game are English in all four. Xibalba adds Turkish and translates the in-game texts too.
+ * game are English in all four. Xibalba adds German and Turkish and translates the in-game texts too.
  *
- * settings.ini "language" = auto | en | fr | it | es | tr. "auto" (the default) follows the system language: a Turkish,
- * French, Italian or Spanish system plays in that language, any other in English. Choosing a language in the game's
+ * settings.ini "language" = auto | en | fr | it | es | de | tr. "auto" (the default) follows the system language: a German,
+ * Turkish, French, Italian or Spanish system plays in that language, any other in English. Choosing a language in the game's
  * options writes it here. At start-up the game's own language option (registry Option_Language) is set to match,
- * so its Windows-side texts follow too; Turkish keeps the game on English underneath and we replace those texts.
+ * so its Windows-side texts follow too; German and Turkish keep the game on English underneath and we replace those texts.
  */
 #include "common.h"
 #include <SDL3/SDL.h>
 
-static const char *const CODES[LANG_COUNT] = { "en", "fr", "it", "es", "tr" };
+static const char *const CODES[LANG_COUNT] = { "en", "fr", "it", "es", "de", "tr" };
 
 static int system_lang(void) {
     static int cached = -1;
@@ -38,5 +38,5 @@ const char *xb_lang_code(int lang) { return lang >= 0 && lang < LANG_COUNT ? COD
 void registry_set_dword(const char *key, const char *name, uint32_t v);   /* advapi32.c */
 void xb_lang_first_start(void) {
     int l = xb_lang();
-    registry_set_dword("HKLM\\Software\\Activision\\Pitfall", "Option_Language", l == LANG_TR ? 0u : (uint32_t)l);
+    registry_set_dword("HKLM\\Software\\Activision\\Pitfall", "Option_Language", LANG_IS_OWN(l) ? 0u : (uint32_t)l);
 }

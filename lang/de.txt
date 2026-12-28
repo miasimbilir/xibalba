@@ -1,0 +1,375 @@
+# Xibalba - German texts for Pitfall: The Mayan Adventure
+# key=text, UTF-8. g.<address> = in-game string at that address of PITFALL.EXE.
+# | = line break (letter font). Missing key = English original is used.
+
+lang.name=Deutsch
+
+# Intro script - shell font (8 px, max 36 per line; no ' ? : - in this font yet)
+g.456053=TIEF IM DSCHUNGEL DER MAYA
+g.45606c=DER LEGENDÄRE TEMPEL
+g.456081=VON UAXACTUN
+g.45608d=PAPA, SIEH MAL
+g.45609f=PAPAAA!
+g.4560a6=PAPA!
+g.4560ab=JUNGE, WO WARST DU
+g.4560be=SO LANGE
+
+# Ending script - shell font
+g.456113=normalen modus überstanden...
+g.4560c6=doch vielleicht hast
+g.4560d7=du etwas übersehen
+g.456134=schweren modus überstanden...
+g.4560e8=zeit für ein foto, das
+g.4560fc=deinen triumph festhält.
+
+# Title screen / demo - shell font
+g.46fad8=BELIEBIGE TASTE DRÜCKEN
+g.46faf0=DEMONSTRATION
+
+# Death messages - letter font (one is picked at random)
+g.427d40=das tat bestimmt weh ...
+g.427d56=beim nächsten mal ...
+g.427d6a=autsch !
+g.427d71=platt wie eine flunder !
+
+# Victory - letter font
+g.432f5b=der sieg ist dein ...
+g.432f70=doch vielleicht hast
+g.432f81=du etwas übersehen
+g.432f92=sieg ... jetzt ist es
+g.432fac=zeit für ein foto, das
+g.432fc0=deinen triumph festhält.
+
+# Simon room - letter font, three lines (keys or controller buttons)
+g.45bd6c=merk dir die kombination
+g.45bd82=und wiederhole sie mit
+g.45bd98=den tasten
+g.45a9fe=falsch
+
+# Continue screen - the game draws a number after this text (keep the trailing space)
+g.45bfd2=versuche 
+
+# Cutscenes - letter font
+g.45b5be=papa, sieh mal
+g.45b5d0=papaaa!
+g.45b664=papa !
+g.45bc9e=junge, wo warst du
+g.45bcad=so lange
+g.46a9de=tief im dschungel der maya
+g.46a9f7=der legendäre tempel
+g.46aa0c=von uaxactun
+
+# Level title cards - big font, max 22 incl. brackets
+g.46a8f6=[XIBALBA-FÄLLE]
+g.46a906=[TAZAMUL-MINEN]
+g.46a916=[VERLORENES COPAN]
+g.46a92b=[TEMPEL VON COPAN]
+g.46a93a=[LAKAMUL-REGENWALD]
+g.46a94f=[YAXCHILAN-LAGUNE]
+g.46a962=[PALENQUE-RUINEN]
+g.46a973=[GRAB VON PALENQUE]
+g.46a986=[WILDE LORENFAHRT]
+g.46a998=[JAINA-INSELFÄLLE]
+g.46a9ad=[TIKAL-RUINEN]
+g.46a9bb=[TEMPEL VON TIKAL]
+g.46a9cd=[KRIEGERGEIST]
+
+# Other big-font texts
+g.46ff24=[GAME OVER]
+
+# Unreferenced in the exe (no pointer found) - translated in case a script reaches them
+g.4620ba=[VERLORENE STADT]
+g.4620c9=[COPAN]
+
+# Pause text (GDI) and difficulty-change message box caption (English in every original language)
+g.46ff5c=PAUSE
+g.46f018=Schwierigkeitsgrad ändern
+
+# Credits - headings are big font, stacked one per line; several lines read as one title.
+
+# Names and company names stay in English.
+g.4699a4=[ENDE]
+g.4699b2=[PITFALL]
+g.4699d2=[LEITENDER]
+g.4699da=[CO-PRODUZENT]
+g.4699fe=[CO-PRODUZENT]
+g.469a22=[BERATENDE]
+g.469a30=[PRODUZENTEN]
+g.469a70=[WINDOWS 95]
+g.469a7e=[PROGRAMMIERUNG]
+g.469a8d=[VON]
+g.469a93=[KINESOFT]
+g.469a9f=[DEVELOPMENT]
+g.469aae=[CHEFPROGRAMMIERER]
+g.469ad0=[WEITERE]
+g.469ade=[PROGRAMMIERUNG]
+g.469afb=[PROJEKTLEITER]
+g.469b29=[EXODUS]
+g.469b33=[VIDEO GAMING]
+g.469b43=[TECHNOLOGIES]
+g.469b53=[VON]
+g.469b59=[KINESOFT]
+g.469b65=[DEVELOPMENT]
+g.469b74=[ORIGINAL GENESIS]
+g.469b88=[PROGRAMMIERUNG]
+g.469ba5=[CHEFDESIGNER]
+g.469bc4=[LEVELDESIGN]
+g.469c0c=[WEITERES DESIGN]
+g.469c42=[INTERFACEDESIGN]
+g.469c9c=[DIREKTOR]
+g.469ca7=[QUALITÄTS-]
+g.469cb4=[SICHERUNG]
+g.469cd0=[MANAGER]
+g.469cdb=[QUALITÄTS-]
+g.469ce8=[SICHERUNG]
+g.469d04=[CHEFTESTER]
+g.469d23=[SPIELTESTER]
+g.469dca=[ENTWICKLUNGSTOOLS]
+g.469e07=[TEXTE DER HILFE]
+g.469e37=[VERPACKUNGS-]
+g.469e42=[DESIGN]
+g.469e5a=[LEITUNG]
+g.469e6b=[DOKUMENTATION]
+g.469e86=[WERBETEXTE]
+g.469ea5=[UMSETZUNG IN]
+g.469eb6=[256 FARBEN]
+g.469ec4=[ART DIRECTOR]
+g.469ee2=[ANIMATIONS-]
+g.469eef=[RENDERING]
+g.469efc=[VON]
+g.469f02=[KAREN JOHNSON]
+g.469f13=[PRODUCTIONS]
+g.469f22=[PRODUZENTIN]
+g.469f44=[ART DIRECTORS]
+g.469f76=[PIXELRETUSCHE]
+g.469f87=[GRAFIKER]
+g.469fc1=[UMSETZUNG DER]
+g.469fd3=[HINTERGRÜNDE]
+g.469fe1=[VON]
+g.469fe7=[CYGNUS]
+g.469ff1=[MULTIMEDIA]
+g.469fff=[PROJEKTLEITUNG]
+g.46a020=[STELLV. LEITUNG]
+g.46a03e=[GRAFIKER]
+g.46a109=[ORIGINAL-]
+g.46a115=[GRAFIK]
+g.46a11c=[HINTERGRÜNDE]
+g.46a141=[WEITERE]
+g.46a14f=[KACHELGRAFIK]
+g.46a169=[ANIMATION]
+g.46a176=[UND]
+g.46a17d=[RENDERING]
+g.46a198=[UMSETZUNG DER]
+g.46a1a6=[HINTERGRÜNDE]
+g.46a1b4=[VON]
+g.46a1ba=[CYGNUS]
+g.46a1c4=[MULTIMEDIA]
+g.46a1d2=[ORIGINAL-]
+g.46a1de=[ANIMATION]
+g.46a1eb=[VON]
+g.46a1f1=[KROYER FILMS]
+g.46a201=[REGIE]
+g.46a21a=[LEITENDE]
+g.46a229=[ART DIRECTORIN]
+g.46a245=[ANIMATOREN]
+g.46a2ae=[EFFEKT-]
+g.46a2b9=[ANIMATOREN]
+g.46a2f7=[ASSISTENZ-]
+g.46a304=[ANIMATOREN]
+g.46a33d=[FARBGESTALTUNG]
+g.46a371=[LAYOUT-]
+g.46a37b=[LEITUNG]
+g.46a39b=[HINTERGRUND-]
+g.46a3a9=[MALEREI]
+g.46a3c7=[FIGUREN-]
+g.46a3d4=[DESIGN]
+g.46a3ef=[WEITERE]
+g.46a3fd=[ANIMATION]
+g.46a44e=[PRODUKTIONS-]
+g.46a45c=[LEITUNG]
+g.46a484=[PRODUKTIONS-]
+g.46a492=[ASSISTENZ]
+g.46a4be=[ANIMATIONS-]
+g.46a4cb=[BEARBEITUNG]
+g.46a4d9=[VON]
+g.46a4df=[FREESTYLE]
+g.46a4ec=[ANIMATIONS-]
+g.46a4f9=[RENDERING]
+g.46a506=[VON]
+g.46a50c=[KAREN JOHNSON]
+g.46a51d=[PRODUCTIONS]
+g.46a52c=[ORIGINALMUSIK]
+g.46a53e=[UND]
+g.46a545=[SOUNDEFFEKTE]
+g.46a556=[VON]
+g.46a55c=[SOUNDELUX]
+g.46a569=[MEDIA LABS]
+g.46a577=[SOUNDTRACK]
+g.46a585=[PRODUZIERT VON]
+g.46a5ba=[KOMPONISTEN]
+g.46a5f2=[SOUNDDESIGN]
+g.46a620=[WEITERE]
+g.46a634=[TONTECHNIK]
+g.46a655=[BESONDEREN DANK]
+g.46a667=[AN]
+
+# Credits - special thanks lines with words in them (shell font)
+g.46a66d=das atari 2600
+g.46a6d3=die familie guerrero
+g.46a769=die kultur der maya
+g.46a7da=snoopy, der hamster
+g.46a80a=bei der entwicklung dieses spiels
+g.46a829=kam kein tier zu schaden
+g.46a845=[FORTSETZUNG FOLGT]
+
+# Windows side (languages the game does not have). Escapes: \n newline, \t tab, \\ backslash.
+
+# Leading spaces after = are kept (checkbox padding). & marks the menu mnemonic. %s / %d are filled by the game.
+# ß is written normally here; make_lang.py turns it into "ss" (every font of the game is upper case).
+
+# String table (English ids; 10, 12, 15 are directory names and are not translated)
+s.2=Pitfall
+s.3=Erfordert einen 486, Pentium oder besseren Prozessor
+s.4=Erfordert Windows 95 oder Windows NT 3.51+
+s.5=Pitfall: The Mayan Adventure
+s.6=Kein Zugriff auf einen 60-Hz-Timer
+s.7=Fehlende Sprites, \\debug.ph bitte an andyg@ais.net senden
+s.8=Nicht genügend Speicher verfügbar
+s.9=Datei %s nicht gefunden
+s.11=Datei BG\\%s nicht gefunden
+s.13=Zu wenig Sprite-Speicher bei %s
+s.14=Zu wenig Schrift-Speicher bei %s
+s.16=dispdib.dll fehlt oder ist beschädigt - Fehler %d
+s.17=Für optimale Leistung muss Pitfall mit 256 Farben gespielt werden.
+s.18=Sounddatei fehlt
+s.19=wail32.dll fehlt oder ist beschädigt - Fehler %d
+s.20=System
+s.21=Sound
+s.22=Schwierigkeit
+s.23=Joystick
+s.24=Tastatur
+s.25=Sprache
+s.26=Pitfall-Eigenschaften
+
+# Level names (string table, used by the level menu)
+s.117=\tCeiba-Dschungel
+s.118=\tXibalba-Fälle
+s.119=\tTazamul-Minen
+s.120=\tVerlorene Stadt Copan
+s.121=\tTempel von Copan
+s.122=\tLakamul-Regenwald
+s.123=\tYaxchilan-Lagune
+s.124=\tBalankanche-Mine
+s.125=\tTikal-Ruinen
+s.126=\tTempel von Tikal
+s.127=\tKriegergeist
+s.128=\tLoltun-Gewölbe 2
+s.129=\tLoltun-Gewölbe 3
+s.130=\tLoltun-Gewölbe 1
+s.131= 
+s.132= 
+s.133=\tPalenque-Ruinen
+s.134=\tGrab von Palenque
+s.135=\tJaina-Inselfälle
+s.136= 
+s.137=\t2600-Level
+
+# Messages and options
+s.222=Eine Taste kann nicht mehreren Aktionen zugewiesen werden!
+s.227=Pitfall muss mit der CD-ROM gespielt werden.
+s.232=Möchtest du das laufende\nSpiel wirklich aufgeben?
+s.237=Aktuelle Einstellungen
+s.238=Standardfenster (320*224)
+s.239=Doppeltes Fenster (640*480)
+s.240=Vollbild (Schnell - 320*200)
+s.241=Vollbild (Flüssig - 320*224)
+s.262=Taste 1
+s.263=Taste 2
+s.264=Taste 3
+s.265=Taste 4
+
+# Menu 214 (m.popup.N = N-th popup title, others by command id)
+m.popup.0=&Datei
+m.40036=&Neues Spiel
+m.40038=&Eigenschaften...
+m.40001=Ceiba-Dschungel
+m.40002=Xibalba-Fälle
+m.40003=Tazamul-Minen
+m.40004=Verlorene Stadt Copan
+m.40006=Tempel von Copan
+m.40009=Lakamul-Regenwald
+m.40010=Yaxchilan-Lagune
+m.40016=Palenque-Ruinen
+m.40017=Grab von Palenque
+m.40018=Balankanche-Mine
+m.40019=Jaina-Inselfälle
+m.40020=Tikal-Ruinen
+m.40021=Tempel von Tikal
+m.40023=Kriegergeist
+m.40031=Loltun-Gewölbe 1
+m.40032=Loltun-Gewölbe 2
+m.40033=Loltun-Gewölbe 3
+m.40034=2600-Level
+m.40026=&Beenden
+m.popup.1=&Hilfe
+m.40013=&Inhalt
+m.40014=Hilfe &suchen...
+m.40015=Hilfe &verwenden
+m.40025=&Über Pitfall...
+
+# Dialogs (d.<dialog>.<control id>; d.<dialog>.x<n> = static text, n = its index in the dialog template)
+d.124.cap=Pitfall
+d.124.1=OK
+d.124.2=Abbrechen
+d.124.x2=Möchtest du dieses Abenteuer wirklich beenden?
+d.201.x1=Lädt...
+d.203.cap=Schwierigkeit
+d.203.x0=Schwierigkeitsgrad
+d.203.1005=   Normal
+d.203.1006=   Schwer
+d.204.cap=System
+d.204.x0=Anzeige
+d.204.x2=Bildgröße:
+d.204.1015=  Vollbild mit Monitor synchronisieren
+d.204.x4=Spielpriorität
+d.204.x6=Echtzeit
+d.204.x7=Normal
+d.204.x10=Hoch
+d.205.cap=Sound
+d.205.1008=  Soundeffekte
+d.205.x3=Sound
+d.205.x4=CD-Audio
+d.205.x5=Soundeffekte
+d.205.1010=  CD-Musik
+d.205.1023=  CD-Umgebung
+d.213.cap=Tastatur
+d.213.x9=Springen:
+d.213.x10=Schießen:
+d.213.x11=Peitsche:
+d.213.x12=Waffe wählen:
+d.213.x13=Hoch
+d.213.x14=Runter
+d.213.x15=Links
+d.213.x16=Rechts
+d.213.x17=Tasten belegen
+d.213.1007= Tastatur aktivieren
+d.213.x19=Drücke die Taste für die gewählte Aktion.
+d.214.cap=Joystick
+d.214.x5=Springen:
+d.214.x6=Schießen:
+d.214.x7=Peitsche:
+d.214.x8=Waffe wählen:
+d.214.x9=Tasten belegen
+d.214.x10=Drücke die Joysticktaste für die gewählte Aktion.\n\nAktionen lassen sich auch der Tastatur zuweisen. 
+d.214.1016=  Joystick aktivieren
+d.215.cap=Sprache
+d.215.x0=Sprache
+d.215.1027=   Englisch
+d.215.1028=   Französisch
+d.215.1030=   Spanisch
+d.215.1029=   Italienisch
+
+# Xibalba's own lines appended to the credits (before the last line): big-font headings, shell-font name
+x.credits.recomp=[XIBALBA RECOMP]
+x.credits.translation=[ÜBERSETZUNGEN]
+x.credits.name=MiAsimBilir

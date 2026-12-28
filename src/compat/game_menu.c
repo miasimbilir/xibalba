@@ -36,7 +36,7 @@ enum { L_PAUSED, L_RESUME, L_OPTIONS, L_LEVELS, L_QUIT, L_NEW_GAME, L_YES, L_NO,
        L_GAME, L_WINDOWS, L_PRESS_KEY, L_PRESS_BUTTON, L_RESTART, L_BUTTON, L_QUIT_ASK, L_ABANDON, L_CONTROLS, L_JOYSTICK,
        L_FILTER, L_SHARP, L_FAITHFUL, L_CRT, L_START, L_CONTROLLER, L_NO_CONTROLLER, L_CONTINUE, L_OVERWRITE,
        L_SPEED, L_SPEED_NORMAL, L_SPEED_70HZ, L_COUNT };
-static const char *const LABELS[LANG_COUNT][L_COUNT] = {   /* EN FR IT ES (the game's), TR (UTF-8) */
+static const char *const LABELS[LANG_COUNT][L_COUNT] = {   /* EN FR IT ES (the game's), DE TR (UTF-8) */
     { "PAUSED", "RESUME", "OPTIONS", "LEVEL SELECT", "QUIT", "NEW GAME", "YES", "NO", "BACK", "DIFFICULTY", "EFFECTS VOLUME",
       "MUSIC VOLUME", "LANGUAGE", "KEYBOARD", "GAMEPAD", "DISPLAY", "FULL SCREEN", "WIDESCREEN", "MENU STYLE", "ON", "OFF",
       "GAME", "WINDOWS", "PRESS A KEY", "PRESS A BUTTON", "RESTART TO APPLY", "BUTTON", "QUIT THIS ADVENTURE?", "ABANDON THE CURRENT GAME?", "CONTROLS", "JOYSTICK",
@@ -57,6 +57,11 @@ static const char *const LABELS[LANG_COUNT][L_COUNT] = {   /* EN FR IT ES (the g
       "JUEGO", "WINDOWS", "PULSA UNA TECLA", "PULSA UN BOTON", "REINICIA PARA APLICAR", "BOTON", "SALIR DE LA AVENTURA?", "ABANDONAR LA PARTIDA?", "CONTROLES", "MANDO",
       "FILTRO", "NITIDO", "FIEL", "CRT", "JUGAR", "MANDO", "SIN MANDO", "CONTINUAR", "PARTIDA NUEVA? SE PERDERA EL PROGRESO GUARDADO.",
       "VELOCIDAD", "NORMAL", "RAPIDA 70 HZ" },
+    { "PAUSE", "FORTSETZEN", "OPTIONEN", "LEVELAUSWAHL", "BEENDEN", "NEUES SPIEL", "JA", "NEIN", "ZURÜCK", "SCHWIERIGKEIT", "EFFEKTLAUTSTÄRKE",
+      "MUSIKLAUTSTÄRKE", "SPRACHE", "TASTATUR", "GAMEPAD", "ANZEIGE", "VOLLBILD", "BREITBILD", "MENÜSTIL", "AN", "AUS",
+      "SPIEL", "WINDOWS", "TASTE DRÜCKEN", "TASTE DRÜCKEN", "ZUM ANWENDEN NEU STARTEN", "TASTE", "DIESES ABENTEUER BEENDEN?", "LAUFENDES SPIEL AUFGEBEN?", "STEUERUNG", "JOYSTICK",
+      "FILTER", "SCHARF", "GETREU", "CRT", "START", "CONTROLLER", "KEIN CONTROLLER", "FORTSETZEN", "NEUES SPIEL STARTEN? DEIN GESPEICHERTER FORTSCHRITT GEHT VERLOREN.",
+      "SPIELTEMPO", "NORMAL", "SCHNELL 70 HZ" },
     { "DURAKLATILDI", "DEVAM", "SEÇENEKLER", "BÖLÜM SEÇ", "ÇIKIŞ", "YENİ OYUN", "EVET", "HAYIR", "GERİ", "ZORLUK", "EFEKT SESİ",
       "MÜZİK SESİ", "DİL", "KLAVYE", "OYUN KOLU", "EKRAN", "TAM EKRAN", "GENİŞ EKRAN", "MENÜ STİLİ", "AÇIK", "KAPALI",
       "OYUN", "WINDOWS", "BİR TUŞA BAS", "BİR DÜĞMEYE BAS", "UYGULAMAK İÇİN YENİDEN BAŞLAT", "DÜĞME", "MACERADAN ÇIKILSIN MI?", "OYUNDAN VAZGEÇİLSİN Mİ?", "KONTROLLER", "JOYSTICK",
@@ -64,9 +69,9 @@ static const char *const LABELS[LANG_COUNT][L_COUNT] = {   /* EN FR IT ES (the g
       "OYUN HIZI", "NORMAL", "HIZLI 70 HZ" },
 };
 static int lang(void) { return xb_lang(); }
-/* Turkish replaces the game's own Windows-side wording (dialogs, menus, string table; lang/tr.txt s./d./m. keys):
+/* German and Turkish replace the game's own Windows-side wording (dialogs, menus, string table; s./d./m. keys of lang/<code>.txt):
  * the game itself stays on English underneath. NULL for the other languages, which the game already has. */
-static const char *tr_key(const char *key) { return xb_lang() == LANG_TR ? lang_text(LANG_TR, key) : NULL; }
+static const char *tr_key(const char *key) { int l = xb_lang(); return LANG_IS_OWN(l) ? lang_text(l, key) : NULL; }
 static void tr_copy(char *o, size_t n, const char *key, const char *fallback) {
     const char *t = tr_key(key); SDL_strlcpy(o, t ? t : fallback, n);
     for (char *p = o; *p; p++) if (*p == '\n' || *p == '\t') *p = ' ';
@@ -303,7 +308,7 @@ static bool static_label(Window *page, int idx, char *o, int n) {
 enum { R_MUSIC_VOL, R_DIFFICULTY, R_CONTROLS, R_PAD, R_MUSIC, R_AMBIENT, R_SFX, R_SFX_VOL, R_LANGUAGE, R_FULLSCREEN, R_WIDESCREEN, R_FILTER, R_MENU_STYLE, R_LINK, R_SPEED };
 static const uint32_t KEY_IDS[8] = { 1038, 1037, 1039, 1041, 1033, 1034, 1035, 1036 };   /* Jump Shoot Whip Select Up Down Left Right */
 static const uint32_t LANG_IDS[4] = { 1027, 1028, 1029, 1030 };
-static const char *const LANG_NAMES[LANG_COUNT] = { "ENGLISH", "FRANÇAIS", "ITALIANO", "ESPAÑOL", "TÜRKÇE" };
+static const char *const LANG_NAMES[LANG_COUNT] = { "ENGLISH", "FRANÇAIS", "ITALIANO", "ESPAÑOL", "DEUTSCH", "TÜRKÇE" };
 
 static int option_rows(int *r) {
     int n = 0;
@@ -328,6 +333,13 @@ static Window *row_ctl(int row) {
     case R_AMBIENT: return ctl(1008, 1023);
     default: return NULL;
     }
+}
+/* names of the eight actions (Jump Shoot Whip Select Up Down Left Right), from the Keyboard page */
+static bool action_label(int i, char *o, int n) {
+    char key[24]; SDL_snprintf(key, sizeof key, "d.213.x%d", 9 + i);
+    const char *t = tr_key(key);
+    if (t) { trim_label(t, o, n); return true; }
+    return static_label(page_with(1038), i, o, n);
 }
 static Window *key_ctl(int i) { return ctl(1038, KEY_IDS[i]); }
 static bool fullscreen_now(void) { SDL_Window *w = present_window(); return w && (SDL_GetWindowFlags(w) & SDL_WINDOW_FULLSCREEN); }
@@ -441,7 +453,7 @@ static int items(Item *it) {
         for (int i = 0; i < 8; i++) {
             Window *c = key_ctl(i);
             it[n].tag = i; it[n].disabled = !c || c->disabled;
-            if (!static_label(page_with(1038), i, it[n].label, 64)) SDL_snprintf(it[n].label, 64, "%d", i + 1);
+            if (!action_label(i, it[n].label, 64)) SDL_snprintf(it[n].label, 64, "%d", i + 1);
             if (capture_row == 1000 + i) SDL_strlcpy(it[n].value, blink ? T(L_PRESS_KEY) : "", 96);
             else SDL_strlcpy(it[n].value, c ? c->text : "?", 96);
             n++;
@@ -452,7 +464,7 @@ static int items(Item *it) {
         static const char *const ACT[GP_ACTIONS] = { "JUMP", "SHOOT", "WHIP", "SELECT WEAPON" };
         bool blink = (SDL_GetTicks() / 400) & 1, have = gpad_get() != NULL;
         for (int i = 0; i < GP_ACTIONS; i++) {
-            if (!static_label(page_with(1038), i, it[n].label, 64)) SDL_strlcpy(it[n].label, ACT[i], 64);
+            if (!action_label(i, it[n].label, 64)) SDL_strlcpy(it[n].label, ACT[i], 64);
             it[n].tag = i; it[n].disabled = !have;
             if (capture_row == 2000 + i) SDL_strlcpy(it[n].value, blink ? T(L_PRESS_BUTTON) : "", 96);
             else SDL_strlcpy(it[n].value, gpad_button_name(gpad_action_button(i)), 96);
@@ -489,10 +501,10 @@ static void change(int dir) {
     switch (row) {
     case R_DIFFICULTY: { Window *nm = ctl(1005, 1005), *h = ctl(1005, 1006); if (nm && h) dlg_click(h->state ? nm->h : h->h); return; }
     case R_LANGUAGE: {
-        /* five choices: the game's own four (its radio buttons, so its Windows side follows) and Turkish, which keeps
+        /* six choices: the game's own four (its radio buttons, so its Windows side follows), German and Turkish, which keep
          * the game on English underneath; our choice is kept in settings.ini "language" (lang.c) */
         int next = ((xb_lang() + (dir < 0 ? -1 : 1)) % LANG_COUNT + LANG_COUNT) % LANG_COUNT;
-        Window *r = ctl(1027, LANG_IDS[next == LANG_TR ? LANG_EN : next]);
+        Window *r = ctl(1027, LANG_IDS[LANG_IS_OWN(next) ? LANG_EN : next]);
         if (r && !r->disabled && !r->state) dlg_click(r->h);
         setting_set("language", xb_lang_code(next));
         dlg_changed();
@@ -699,6 +711,42 @@ static void tri(int x, int y, int dir) {
         else { fill(x + j + 1, y - a + 1, 1, 2 * a + 1, 0xFF000000u); fill(x + j, y - a, 1, 2 * a + 1, GOLD); }
     }
 }
+/* the flag beside the language name: 15x9 game pixels, drawn here (W white, K black, R red, B blue, G green, Y yellow, M maroon) */
+#define FLAG_W 15
+#define FLAG_H 9
+#define FLAG_GAP 6                                    /* between the name and the flag */
+#define FLAG_ROWS3(r) r, r, r
+static const char *const FLAGS[LANG_COUNT][FLAG_H] = {
+    [LANG_EN] = { "RWBBBBWRWBBBBWR", "WRWBBBWRWBBBWRW", "BWRWBBWRWBBWRWB", "WWWWWWWRWWWWWWW", "RRRRRRRRRRRRRRR",
+                  "WWWWWWWRWWWWWWW", "BWRWBBWRWBBWRWB", "WRWBBBWRWBBBWRW", "RWBBBBWRWBBBBWR" },
+    [LANG_FR] = { FLAG_ROWS3("BBBBBWWWWWRRRRR"), FLAG_ROWS3("BBBBBWWWWWRRRRR"), FLAG_ROWS3("BBBBBWWWWWRRRRR") },
+    [LANG_IT] = { FLAG_ROWS3("GGGGGWWWWWRRRRR"), FLAG_ROWS3("GGGGGWWWWWRRRRR"), FLAG_ROWS3("GGGGGWWWWWRRRRR") },
+    [LANG_ES] = { "RRRRRRRRRRRRRRR", "RRRRRRRRRRRRRRR", "YYYYYYYYYYYYYYY", "YYYMMYYYYYYYYYY", "YYYMMYYYYYYYYYY",
+                  "YYYMMYYYYYYYYYY", "YYYYYYYYYYYYYYY", "RRRRRRRRRRRRRRR", "RRRRRRRRRRRRRRR" },
+    [LANG_DE] = { FLAG_ROWS3("KKKKKKKKKKKKKKK"), FLAG_ROWS3("RRRRRRRRRRRRRRR"), FLAG_ROWS3("YYYYYYYYYYYYYYY") },
+    [LANG_TR] = { "RRRRRRRRRRRRRRR", "RRRRWWWRRRRRRRR", "RRRWWRRWRRRRRRR", "RRWWRRRRRWRRRRR", "RRWWRRRRWWWRRRR",
+                  "RRWWRRRRRWRRRRR", "RRRWWRRWRRRRRRR", "RRRRWWWRRRRRRRR", "RRRRRRRRRRRRRRR" },
+};
+static void draw_flag(int x, int y, int l, int num, int den) {
+    fill(x - 1, y - 1, FLAG_W + 2, FLAG_H + 2, shade(0xFFB0A090u, num, den));   /* thin frame: keeps the black band readable */
+    for (int j = 0; j < FLAG_H; j++)
+        for (int i = 0; i < FLAG_W; i++) {
+            uint32_t c;
+            switch (FLAGS[l][j][i]) {
+            case 'W': c = 0xFFF4F4F4u; break;
+            case 'R': c = 0xFFD8202Cu; break;
+            case 'B': c = 0xFF20409Cu; break;
+            case 'G': c = 0xFF109048u; break;
+            case 'Y': c = 0xFFF8C820u; break;
+            case 'M': c = 0xFF983018u; break;
+            default:  c = 0xFF101010u; break;
+            }
+            px(x + i, y + j, shade(c, num, den));
+        }
+}
+static int value_w(const Screen *s, const Item *it) {   /* a row's value, with the flag on the language row */
+    return text_w(it->value) + (s->kind == S_OPTIONS && it->tag == R_LANGUAGE ? FLAG_GAP + FLAG_W + 1 : 0);
+}
 static void draw_menu(void) {
     Screen *s = top(); if (!s) return;
     int fh = font.h ? font.h : 7, rh = fh + 5;
@@ -715,7 +763,7 @@ static void draw_menu(void) {
     s->scroll = SDL_clamp(s->scroll, 0, n - vis);
     /* columns: labels left-aligned, values left-aligned in a second column */
     int lw = 0, vw = 0;
-    for (int i = 0; i < n; i++) { lw = SDL_max(lw, text_w(it[i].label)); vw = SDL_max(vw, text_w(it[i].value)); }
+    for (int i = 0; i < n; i++) { lw = SDL_max(lw, text_w(it[i].label)); vw = SDL_max(vw, value_w(s, &it[i])); }
     if (s->kind == S_KEYS || s->kind == S_PAD) vw = SDL_max(vw, text_w(T(s->kind == S_KEYS ? L_PRESS_KEY : L_PRESS_BUTTON)));
     int gap = vw ? 24 : 0, max_w = GW - 40;
     if (lw + gap + vw > max_w) vw = SDL_max(0, max_w - lw - gap);   /* values are clipped rather than pushed off screen */
@@ -758,9 +806,14 @@ static void draw_menu(void) {
             char v[96]; SDL_strlcpy(v, it[i].value, sizeof v);
             while (v[0] && text_w(v) > vw) v[SDL_strlen(v) - 1] = 0;
             text(vx, y, v, num, den);
+            int end = vx + text_w(v);
+            if (s->kind == S_OPTIONS && it[i].tag == R_LANGUAGE) {
+                draw_flag(end + FLAG_GAP, y + (fh - FLAG_H) / 2, xb_lang(), num, den);
+                end += FLAG_GAP + FLAG_W + 1;
+            }
             if (sel && it[i].changeable && !dis && capture_row < 0) {   /* Left/Right markers around the selected value */
                 tri(vx - 9, y + fh / 2, 2);
-                tri(vx + text_w(v) + 5, y + fh / 2, 3);
+                tri(end + 5, y + fh / 2, 3);
             }
         }
         if (sel) boomerang(x0 - 16 - (blink ? 1 : 0), y + (fh - 7) / 2);

@@ -68,7 +68,7 @@ cat > "$C/Info.plist" <<PLIST
   <key>CFBundleShortVersionString</key><string>$VERSION</string>
   <key>CFBundleVersion</key><string>$VERSION</string>
   <key>CFBundleDevelopmentRegion</key><string>en</string>
-  <key>CFBundleLocalizations</key><array><string>en</string><string>fr</string><string>it</string><string>es</string><string>tr</string></array>
+  <key>CFBundleLocalizations</key><array><string>en</string><string>fr</string><string>it</string><string>es</string><string>de</string><string>tr</string></array>
   <key>LSMinimumSystemVersion</key><string>$MINOS</string>
   <key>LSApplicationCategoryType</key><string>public.app-category.arcade-games</string>
   <key>NSHighResolutionCapable</key><true/>
