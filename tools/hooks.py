@@ -49,8 +49,31 @@ HOOKS = {
     0x438140: 'ws_hud_sprite',
     0x4387c0: 'ws_hud_digit',
     # 0x442960 (text drawer): see 'title_no_text' below, which chains to ws_hud_text
+    # tiles drawn after the sprites: a queue with room for the wide view
+    0x436fbb: 'ws_queue_reset',
+    0x4371a5: 'ws_queue_reset',
+    0x43731c: 'ws_queue_reset',
+    0x437516: 'ws_queue_reset',
+    0x436b0d: 'ws_queue_end',
+    # objects are created and put back outside the wide view, not inside it
+    0x404714: 'ws_camera_step',
+    0x405122: 'ws_objects_start',
+    0x405142: 'ws_objects_start_count',
+    0x405162: 'ws_objects_start_end',
+    0x403fb6: 'ws_objects_left',
+    0x40402c: 'ws_objects_right',
+    0x40427f: 'ws_objects_left',
+    0x404314: 'ws_objects_left',
+    0x40438e: 'ws_objects_row',
+    0x424ee0: 'ws_object_far',
+    0x42511c: 'ws_object_far',
+    0x424f5c: 'ws_thrown_far',
     # ---- developer switches (src/hooks/debug.c) ----
     0x446450: 'progress_level_load', # continue save/restore (src/hooks/progress.c), then PIT_START_LEVEL
+    # 0x404714: 'ws_camera_step' ends in dbg_camera (PIT_SWEEP: the camera moves over the whole level by itself)
+    0x4046f3: 'dbg_no_room',         # PIT_SPRITE_LOG: objects the game had no room for
+    0x43578c: 'dbg_no_room',
+    0x435911: 'dbg_no_room',
     # ---- title screen (src/hooks/title.c): no attract demo and no "PRESS ANY KEY" while the start menu is open ----
     0x444b43: 'title_no_demo',
     0x444b03: 'title_key',           # a key during the title animation opens the menu instead of starting a game

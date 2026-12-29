@@ -27,6 +27,8 @@
 #include <string.h>
 
 void log_msg(const char *fmt, ...);
+void dbg_frame(int left, int right);      /* src/hooks/debug.c */
+void dbg_sprite(bool flipped_x);
 
 #define CAM_A_X   0x46fb68u
 #define CAM_B_X   0x46fb70u
@@ -58,26 +60,33 @@ static int32_t plane_b_follow(uint32_t level, int32_t x) {
     }
 }
 
-/* sub_443ff0, after the camera copies: choose this frame's view and shift the drawing camera */
-uint32_t ws_frame_camera(uint32_t eip) {
-    (void)eip;
-    left = right = 0;
+/* How far the view reaches past the original 320 pixels on each side when the game's camera is at cam. */
+static void view_at(int32_t cam, int *l, int *r) {
+    *l = *r = 0;
     int extra = present_view_width() - 320;      /* can change at run time (menu) */
     uint32_t level = R32(LEVEL);
     /* single screens: continue, title, the Simon rooms (11-13, 320 pixels wide, the plane would repeat), Atari 2600 */
     bool fixed_screen = level == 0x0e || level == 0x0f || (level >= 0x0b && level <= 0x0d) || level == 0x14;
-    if (extra > 0 && !fixed_screen && !R32(FULLSCR)) {
-        int32_t cam = (int32_t)R32(CAM_A_X);
-        /* the second scene of the ending has its own, 320 pixels wide map (sub_436fb4) */
-        uint32_t plane = level == 0x16 && R8(0x456049u) ? 0x4504f0u : PLANE_A;
-        int32_t map_w = R32(HAS_A) ? (int32_t)R32(R32(plane)) * 8 : 0x7fffffff;
-        int32_t room_left = cam, room_right = map_w - 320 - cam;      /* map pixels beyond the 4:3 view */
-        if (room_left < 0) room_left = 0;
-        if (room_right < 0) room_right = 0;
-        left = extra / 2;
-        if (left > room_left) left = room_left;
-        right = extra - left;
-        if (right > room_right) { right = room_right; left = extra - right; if (left > room_left) left = room_left; }
+    if (extra <= 0 || fixed_screen || R32(FULLSCR)) return;
+    /* the second scene of the ending has its own, 320 pixels wide map (sub_436fb4) */
+    uint32_t plane = level == 0x16 && R8(0x456049u) ? 0x4504f0u : PLANE_A;
+    int32_t map_w = R32(HAS_A) ? (int32_t)R32(R32(plane)) * 8 : 0x7fffffff;
+    int32_t room_left = cam, room_right = map_w - 320 - cam;      /* map pixels beyond the 4:3 view */
+    if (room_left < 0) room_left = 0;
+    if (room_right < 0) room_right = 0;
+    *l = extra / 2;
+    if (*l > room_left) *l = room_left;
+    *r = extra - *l;
+    if (*r > room_right) { *r = room_right; *l = extra - *r; if (*l > room_left) *l = room_left; }
+}
+
+/* sub_443ff0, after the camera copies: choose this frame's view and shift the drawing camera */
+uint32_t ws_frame_camera(uint32_t eip) {
+    (void)eip;
+    int32_t cam = (int32_t)R32(CAM_A_X);
+    uint32_t level = R32(LEVEL);
+    view_at(cam, &left, &right);
+    if (ws_on()) {
         W32(CAM_A_X, R32(CAM_A_X) - (uint32_t)left);
         /* Plane B belongs to the view that is really shown. Near the end of a level the wide view stops earlier than
          * the game's camera; the backdrop must stop with it, so it is taken for a camera in the middle of the view. */
@@ -86,6 +95,7 @@ uint32_t ws_frame_camera(uint32_t eip) {
     }
     if (getenv("PIT_DEBUG_CAMERA")) log_msg("camera level %u game %d/%d drawn %d/%d view %d+%d", level, (int)R32(0x450504u),
         (int)R32(0x450f94u), (int)R32(CAM_A_X), (int)R32(CAM_B_X), left, right);
+    dbg_frame(left, right);
     columns = (320 + ws_extra() + 14) / 8;        /* enough for the view plus 7 pixels of fine scroll */
     present_set_extent(left, right);
     return HOOK_CONTINUE;
@@ -172,6 +182,7 @@ uint32_t ws_bitmap_plane(uint32_t eip) {
 /* sub_438140 after the cull test: remember the screen x where the sprite's rows start.
  * esi = frame header (+0 width, +8 x offset), ebp = sprite (+0 world x). Flipped variants draw leftwards. */
 uint32_t ws_sprite_place(uint32_t eip) {
+    dbg_sprite(eip == 0x4384a1u || eip == 0x4386a8u);
     if (!ws_on()) return HOOK_CONTINUE;
     int32_t x = (int32_t)R32(R.ebp), ox = (int32_t)R32(R.esi + 8), cam = (int32_t)R32(CAM_A_X);
     bool flipped_x = eip == 0x4384a1u || eip == 0x4386a8u;
@@ -292,4 +303,91 @@ uint32_t ws_water_ripple(uint32_t eip) {
         if (R32(0x455090u + idx * 4u) == 0x8000u) idx = 0;
     }
     return 0x437c8bu;               /* pop registers, ret */
+}
+
+/* ---- objects at the edges of the wide view ----
+ * The level's objects lie in columns of 16 pixels. When the camera enters a new column, the game creates the objects of
+ * one column outside the 4:3 screen (sub_403fa0 left, sub_404016 right; sub_404269 / sub_4042fe a row above or below;
+ * sub_405114 the whole surroundings at the start), and objects far enough outside are put back (sub_424ec4). In the wide
+ * view these places are inside the picture, so they move outwards with its edges, in whole columns. With 4:3 nothing changes. */
+static int start_l, start_r; static bool starting;       /* sub_405114 moves the camera variable itself */
+
+static void object_margin(int *l, int *r) {
+    if (starting) { *l = start_l; *r = start_r; return; }
+    view_at((int16_t)R16(0x4658b4u), l, r);
+    *l = (*l + 15) & ~15; *r = (*r + 15) & ~15;
+}
+static int made_width;           /* the view the surroundings were created for */
+/* sub_404714, the camera step: when the player has just switched to a wider view in the middle of a level, the game goes
+ * over the surroundings once more; what is already there is not created twice (its place on the map is empty). */
+uint32_t dbg_camera(uint32_t eip);
+uint32_t ws_camera_step(uint32_t eip) {
+    int width = present_view_width();
+    if (made_width && width > made_width) { made_width = width; R.esp -= 4; W32(R.esp, eip); return 0x405114u; }
+    made_width = width;
+    return dbg_camera(eip);
+}
+#define VALUE 0x460180u          /* the game's scratch word the distance is worked out in */
+
+uint32_t ws_objects_start(uint32_t eip) {                /* sub_405114: 33 columns from camera - 112 */
+    (void)eip;
+    made_width = present_view_width();
+    object_margin(&start_l, &start_r);
+    starting = true;
+    return HOOK_CONTINUE;
+}
+uint32_t ws_objects_start_count(uint32_t eip) {          /* mov [0x46019c], 0x20 */
+    (void)eip;
+    W16(0x46019cu, (uint16_t)(0x20 + (start_l + start_r) / 16));
+    return HOOK_SKIP;
+}
+uint32_t ws_objects_start_end(uint32_t eip) { (void)eip; starting = false; return HOOK_CONTINUE; }
+
+uint32_t ws_objects_left(uint32_t eip) {                 /* before sub [0x460180], 0x40 */
+    (void)eip;
+    int l, r; object_margin(&l, &r);
+    W16(VALUE, (uint16_t)(R16(VALUE) - l));
+    return HOOK_CONTINUE;
+}
+uint32_t ws_objects_right(uint32_t eip) {                /* before add [0x460180], 0x160 */
+    (void)eip;
+    int l, r; object_margin(&l, &r);
+    W16(VALUE, (uint16_t)(R16(VALUE) + r));
+    return HOOK_CONTINUE;
+}
+uint32_t ws_objects_row(uint32_t eip) {                  /* mov [0x46019c], 0x1c: 29 columns of a row */
+    (void)eip;
+    int l, r; object_margin(&l, &r);
+    W32(0x46019cu, (uint32_t)(0x1c + (l + r) / 16));
+    return HOOK_SKIP;
+}
+/* Distance from the camera, before the test against the left limit: inside the extra part of the view it counts as the
+ * nearest pixel of the 4:3 screen, and what lies further out is that much nearer.
+ * The game has room for 72 objects. The wide view holds a few more of them; where it gets tight (one place in level 9),
+ * they are put back 80 pixels outside the picture instead of 120, still further out than where they are created. */
+#define OBJECTS_USED ((int)(0x464bf0u - R32(0x462850u)) / 4)
+uint32_t ws_object_far(uint32_t eip) {
+    (void)eip;
+    int l, r; object_margin(&l, &r);
+    int32_t d = (int16_t)R16(VALUE), tight = l + r && OBJECTS_USED >= 58 ? 40 : 0;
+    if (d < 0) d = d < -l ? d + l - tight : 0; else if (d >= 320) d = d >= 320 + r ? d - r + tight : 319;
+    W16(VALUE, (uint16_t)d);
+    return HOOK_CONTINUE;
+}
+/* sub_424f40 (a little outside the screen) decides more than one thing; only the thrown object that is removed there follows the view */
+uint32_t ws_thrown_far(uint32_t eip) { return R32(R.esp) == 0x40645au ? ws_object_far(eip) : HOOK_CONTINUE; }
+
+/* ---- tiles drawn after the sprites ----
+ * sub_436fb4 queues them at 0x46b25c, 6 bytes each, room for 1260: enough for 41 x 29 tiles, not for the wide view
+ * (54 x 29). The bytes after the queue hold its own pointer, so the game crashed where most of the picture is such tiles. */
+static uint32_t queue;
+uint32_t ws_queue_reset(uint32_t eip) {                  /* mov [0x46cfe4], 0x46b25c */
+    (void)eip;
+    if (!queue) queue = g_alloc(6u * 64u * 32u);
+    W32(0x46cfe4u, queue);
+    return HOOK_SKIP;
+}
+uint32_t ws_queue_end(uint32_t eip) {                    /* sub_436b00: cmp esi, 0x46b25c / je */
+    (void)eip;
+    return R.esi == queue || R.esi == 0x46b25cu ? 0x436b24u : 0x436b15u;
 }
