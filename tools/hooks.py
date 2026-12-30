@@ -60,6 +60,8 @@ HOOKS = {
     0x405122: 'ws_objects_start',
     0x405142: 'ws_objects_start_count',
     0x405162: 'ws_objects_start_end',
+    0x403fa0: 'ws_objects_column',
+    0x404016: 'ws_objects_column',
     0x403fb6: 'ws_objects_left',
     0x40402c: 'ws_objects_right',
     0x40427f: 'ws_objects_left',
@@ -68,6 +70,9 @@ HOOKS = {
     0x424ee0: 'ws_object_far',
     0x42511c: 'ws_object_far',
     0x424f5c: 'ws_thrown_far',
+    # ---- boss of the Lost City of Copan: both leopards or none ----
+    0x41c697: 'boss_leopards_start',
+    0x41031c: 'boss_health_none',
     # ---- developer switches (src/hooks/debug.c) ----
     0x446450: 'progress_level_load', # continue save/restore (src/hooks/progress.c), then PIT_START_LEVEL
     # 0x404714: 'ws_camera_step' ends in dbg_camera (PIT_SWEEP: the camera moves over the whole level by itself)

@@ -312,7 +312,10 @@ uint32_t ws_water_ripple(uint32_t eip) {
  * view these places are inside the picture, so they move outwards with its edges, in whole columns. With 4:3 nothing changes. */
 static int start_l, start_r; static bool starting;       /* sub_405114 moves the camera variable itself */
 
+static bool plain;               /* the second look, at the game's own distance */
+
 static void object_margin(int *l, int *r) {
+    if (plain) { *l = *r = 0; return; }
     if (starting) { *l = start_l; *r = start_r; return; }
     view_at((int16_t)R16(0x4658b4u), l, r);
     *l = (*l + 15) & ~15; *r = (*r + 15) & ~15;
@@ -342,6 +345,19 @@ uint32_t ws_objects_start_count(uint32_t eip) {          /* mov [0x46019c], 0x20
     return HOOK_SKIP;
 }
 uint32_t ws_objects_start_end(uint32_t eip) { (void)eip; starting = false; return HOOK_CONTINUE; }
+
+/* sub_403fa0, sub_404016: a new column on the left / right. Some objects stay only when the player is in the right place
+ * at that moment and otherwise go back to the map at once: the leopards of the Lost City of Copan, the bosses of Ceiba
+ * Jungle and the Tikal Ruins. The wide view asks them too early, and a column it already holds is not looked at again.
+ * So the game also looks at the column where it would have looked in 4:3; what is there already is not created twice. */
+uint32_t ws_objects_column(uint32_t eip) {
+    if (plain) { plain = false; return HOOK_CONTINUE; }  /* back from the second look: now the wide one */
+    int l, r; object_margin(&l, &r);
+    if (starting || l + r == 0) return HOOK_CONTINUE;
+    plain = true;
+    R.esp -= 4; W32(R.esp, eip);
+    return HOOK_CONTINUE;
+}
 
 uint32_t ws_objects_left(uint32_t eip) {                 /* before sub [0x460180], 0x40 */
     (void)eip;
@@ -390,4 +406,30 @@ uint32_t ws_queue_reset(uint32_t eip) {                  /* mov [0x46cfe4], 0x46
 uint32_t ws_queue_end(uint32_t eip) {                    /* sub_436b00: cmp esi, 0x46b25c / je */
     (void)eip;
     return R.esi == queue || R.esi == 0x46b25cu ? 0x436b24u : 0x436b15u;
+}
+
+/* ---- the two leopards of the Lost City of Copan (sub_41c4c2, type 0x8c) ----
+ * The fight takes for granted that both are there; with one, the health display of the other reads a wild pointer. */
+#define LEOPARD 0x8c
+static bool leopard_on_map(void) {                       /* one that has not been created yet */
+    uint32_t map = R32(0x4504e4u);
+    for (uint32_t col = 0; col < R16(0x465b0bu) / 16u + 32u; col++) {
+        uint32_t list = (uint32_t)(R8(map + 4 + 2 * col) << 8 | R8(map + 5 + 2 * col));
+        if (!list) continue;
+        for (uint32_t e = map + list, n = 0; n < 128 && R8(e) != 0xff; e += 2, n++) {
+            uint32_t def = R8(e + 1) ? R32(0x4678c4u + 4u * R8(e + 1)) : 0;
+            if (def && R8(def) == LEOPARD) return true;
+        }
+    }
+    return false;
+}
+uint32_t boss_leopards_start(uint32_t eip) {             /* 41c697: the fight starts */
+    (void)eip;
+    int here = 0;
+    for (uint32_t o = R32(0x462848u), n = 0; o != 0xffffffffu && n < 72; o = R32(o + 0x18), n++) here += R8(o + 8) == LEOPARD;
+    return here < 2 && leopard_on_map() ? 0x41c97du : HOOK_CONTINUE;      /* wait for the second one */
+}
+uint32_t boss_health_none(uint32_t eip) {                /* 41031c: a health display without a boss of its own */
+    (void)eip;
+    return R32(LEVEL) == 3 ? 0x4104b5u : HOOK_CONTINUE;  /* the second leopard is gone: keep it hidden */
 }

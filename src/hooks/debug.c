@@ -5,6 +5,10 @@
  *   PIT_SWEEP=px        move the camera over the whole level, row by row, px (1..7) pixels a frame, with the game's
  *                       own scroll routines; the player stays where the level starts.
  *   PIT_SWEEP_WIDEN=n   with it: 4:3 until the camera has moved n steps, then 16:9 (as if switched in the menu)
+ *   PIT_FLY="x,y;x,y"   carry the player over these map positions (6 pixels a step), then let go (x = -n: wait
+ *                       n steps). Boss tests.
+ *   PIT_WATCH=type,...  log the objects of these types whenever one comes or goes
+ *   PIT_HURT=type       a boss of this type loses health by itself once its fight has started
  *   PIT_SPRITE_LOG=file write every sprite drawn in every frame (for tools/popin.py).
  */
 #include "hooks.h"
@@ -13,6 +17,7 @@
 #include <SDL3/SDL.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 
 /* sub_446450(level): loads a level (LEVELnn.PH) */
@@ -24,9 +29,73 @@ uint32_t dbg_level_load(uint32_t eip) {
     return HOOK_CONTINUE;
 }
 
+/* PIT_WATCH=type,type: logs the objects of these types whenever one comes or goes */
+static void watch(void) {
+    static int types[8], n = -1; static uint32_t was;
+    if (n < 0) { n = 0; const char *e = getenv("PIT_WATCH"); while (e && n < 8) { types[n++] = (int)strtol(e, NULL, 0); e = strchr(e, ','); if (e) e++; } }
+    if (!n) return;
+    static uint32_t level = ~0u;
+    if (level != R32(0x451a2c)) {                         /* where the level's map has them */
+        level = R32(0x451a2c); uint32_t map = R32(0x4504e4);
+        for (int col = 0; col < 1024; col++) {
+            uint32_t at = map + 4 + 2 * (uint32_t)col; int off = R8(at) << 8 | R8(at + 1);
+            if (!off) continue;
+            if (off > 0x7fff || (col && off < 4)) break;
+            for (uint32_t e = map + (uint32_t)off, k = 0; k < 64 && R8(e) != 0xff; e += 2, k++) {
+                uint32_t def = R8(e + 1) ? R32(0x4678c4 + 4u * R8(e + 1)) : 0;
+                if (def) for (int i = 0; i < n; i++) if (R8(def) == types[i])
+                    log_msg("watch: map has type %02x (entry %02x column %d row %d) at %d,%d", types[i], R8(e + 1), col, R8(e), col * 16 + 0x18 + (int16_t)R16(def + 10), R8(e) * 16 - 16 + (int16_t)R16(def + 12));
+            }
+        }
+    }
+    uint32_t now = 0; int count = 0;
+    for (uint32_t o = R32(0x462848); o >= 0x462854 && o < 0x464ad4 && count < 80; o = R32(o + 0x18), count++)
+        for (int i = 0; i < n; i++) if (R8(o + 8) == types[i]) now = now * 31 + o * 7 + R8(o + 9);
+    if (now == was) return;
+    was = now;
+    log_msg("watch: camera %d,%d player %d,%d, %d objects", R16(0x4658b4), R16(0x4658b6), R16(0x465b0f), R16(0x465b13), (int)(0x464bf0u - R32(0x462850u)) / 4);
+    for (uint32_t o = R32(0x462848); o >= 0x462854 && o < 0x464ad4 && count-- > 0; o = R32(o + 0x18))
+        for (int i = 0; i < n; i++) if (R8(o + 8) == types[i])
+            log_msg("watch:   %06x type %02x state %02x at %d,%d  parts %x %x %x of %x", o, types[i], R8(o + 9), (int16_t)R16(o), (int16_t)R16(o + 4), R32(o + 0x32), R32(o + 0x36), R32(o + 0x60), R32(o + 0x50));
+}
+
+/* PIT_HURT=type: these objects lose health all the time (0x6a counts the damage of a boss) */
+static void hurt(void) {
+    static int type = -1; static unsigned step;
+    if (type < 0) { const char *e = getenv("PIT_HURT"); type = e ? (int)strtol(e, NULL, 0) : 0; }
+    if (!type) return;
+    int n = 0;
+    if (++step % 8 == 0)
+        for (uint32_t o = R32(0x462848); o >= 0x462854 && o < 0x464ad4 && n < 72; o = R32(o + 0x18), n++)
+            if (R8(o + 8) == type && R8(0x466507)) {
+                uint32_t at = type == 0x69 ? R32(o + 0x64) + 0x6a : o + (type == 0x9e ? 0x6c : 0x6a);
+                if (at > 0x462854) W16(at, (uint16_t)(R16(at) + 6));
+            }
+}
+
+/* carries the player (x at 0x465b0f, y at 0x465b13) from point to point */
+static void fly(void) {
+    static const char *at; static bool first = true; static int tx, ty, x, y, wait; static bool going;
+    if (wait > 0) { wait--; return; }
+    if (first) { first = false; at = getenv("PIT_FLY"); }
+    if (!going) {
+        if (!at || sscanf(at, "%d,%d", &tx, &ty) != 2) return;
+        going = true; at = strchr(at, ';'); if (at) at++;
+        if (tx < 0) { wait = -tx; going = false; return; }
+        x = (int16_t)R16(0x465b0f); y = (int16_t)R16(0x465b13);
+        log_msg("fly: from %d,%d to %d,%d", R16(0x465b0f), R16(0x465b13), tx, ty);
+    }
+    int dx = tx - x, dy = ty - y;
+    int most = dx ? 6 : 14;                                /* straight down: as fast as a fall */
+    x += dx > 6 ? 6 : dx < -6 ? -6 : dx; y += dy > most ? most : dy < -6 ? -6 : dy;
+    W16(0x465b0f, (uint16_t)x); W16(0x465b13, (uint16_t)y);
+    if (x == tx && y == ty) { going = false; log_msg("fly: at %d,%d, camera %d,%d, %d objects", x, y, R16(0x4658b4), R16(0x4658b6), (int)(0x464bf0u - R32(0x462850u)) / 4); }
+}
+
 /* sub_404714: moves the camera after the player, once per game step */
 uint32_t dbg_camera(uint32_t eip) {
     (void)eip;
+    watch(); hurt(); fly();
     static int speed = -1, dir, rows, down, still, last; static uint32_t level = ~0u;
     if (speed < 0) { const char *e = getenv("PIT_SWEEP"); speed = e ? atoi(e) : 0; }
     if (!speed) return HOOK_CONTINUE;
